@@ -27,7 +27,7 @@ The working directory for the build stays `apps/web`, so `pnpm build` runs Next.
 9. Environment variables: none.
 10. Node.js 22.
 
-After the first deploy, set the production domain in `apps/web/src/app/layout.tsx` (`metadataBase`) and in `apps/web/src/app/sitemap.ts` / `robots.ts` if the public host is not `https://cryptoclarity.eu`.
+`metadataBase`, the sitemap and robots read `NEXT_PUBLIC_SITE_URL` and fall back to `https://cryptoclarity.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` (for example `https://cryptoclarity.eu`) once a custom domain is live, then redeploy.
 
 ## EAS Update (Expo Go)
 

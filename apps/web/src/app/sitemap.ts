@@ -6,8 +6,9 @@ import {
   type Locale,
 } from '@cryptoclarity/content';
 import type { MetadataRoute } from 'next';
+import { siteUrl } from '@/lib/site-url';
 
-const base = 'https://cryptoclarity.eu';
+const base = siteUrl;
 
 const paths = ['', '/learn', '/compare', '/checker', '/platforms', '/news', '/pro', '/glossary', '/about', '/disclaimer', '/newsletter', '/app'];
 

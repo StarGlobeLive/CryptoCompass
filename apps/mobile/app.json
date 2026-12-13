@@ -15,7 +15,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "be.cryptoclarity.app"
+      "bundleIdentifier": "be.cryptoclarity.app",
+      "infoPlist": {}
     },
     "android": {
       "adaptiveIcon": {
@@ -41,11 +42,18 @@
     },
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
       },
       "eas": {
-        "projectId": ""
+        "projectId": "2caa6406-a762-4d75-8967-bf7b2dcd6a8d"
       }
+    },
+    "owner": "starglobeapps-team",
+    "updates": {
+      "url": "https://u.expo.dev/2caa6406-a762-4d75-8967-bf7b2dcd6a8d"
     }
   }
 }
