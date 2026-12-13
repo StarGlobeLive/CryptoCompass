@@ -10,14 +10,15 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontFamily: 'Oswald_600SemiBold' },
-        tabBarStyle: { backgroundColor: '#100e0c', borderTopColor: colors.line },
+        headerTitleStyle: { fontFamily: 'Unbounded_700Bold', fontSize: 15 },
+        tabBarLabelStyle: { fontFamily: 'JetBrainsMono_700Bold', fontSize: 9.5, letterSpacing: 0.5 },
+        tabBarStyle: { backgroundColor: '#070505', borderTopColor: 'rgba(247,147,26,0.25)' },
         tabBarActiveTintColor: colors.orange,
         tabBarInactiveTintColor: colors.muted,
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: tx(locale, ui.navHome) }} />
+      <Tabs.Screen name="index" options={{ title: tx(locale, ui.navMap), headerTitle: 'CryptoCompass' }} />
       <Tabs.Screen name="learn" options={{ title: tx(locale, ui.navLearn) }} />
       <Tabs.Screen name="dictionary" options={{ title: tx(locale, ui.navDictionary) }} />
       <Tabs.Screen name="tools" options={{ title: tx(locale, ui.navChecker) }} />

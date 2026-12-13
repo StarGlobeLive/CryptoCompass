@@ -12,7 +12,7 @@ export default function ProScreen() {
       <Muted>{tx(locale, ui.proHint)}</Muted>
       {guides.map((guide) => (
         <Pressable key={guide.slug} onPress={() => router.push(`/guide/${guide.slug}`)}>
-          <Card><Text style={{ color: '#F6F1E8', fontFamily: 'Oswald_600SemiBold', fontSize: 26 }}>{tx(locale, guide.title)}</Text></Card>
+          <Card><Text style={{ color: '#F6F1E8', fontFamily: 'Unbounded_700Bold', fontSize: 18 }}>{tx(locale, guide.title)}</Text></Card>
         </Pressable>
       ))}
     </Screen>

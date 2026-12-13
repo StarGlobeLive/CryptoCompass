@@ -30,15 +30,15 @@ export function CountryFacts({ locale, country }: { locale: Locale; country: Cou
     [ui.cardBitcoin, tx(locale, country.bitcoin)],
   ];
   return (
-    <article className="panel rounded-3xl p-5 sm:p-7">
-      <p className="text-xs uppercase tracking-[0.2em] text-[#f7931a]">{country.region === 'eu' ? tx(locale, ui.regionEu) : country.region === 'eea' ? tx(locale, ui.regionEea) : tx(locale, ui.regionOther)}</p>
+    <article className="panel hud rounded-3xl p-5 sm:p-7">
+      <p className="kicker">{country.region === 'eu' ? tx(locale, ui.regionEu) : country.region === 'eea' ? tx(locale, ui.regionEea) : tx(locale, ui.regionOther)}</p>
       <h2 className="display mt-2 text-5xl">{tx(locale, country.name)}</h2>
       <p className="mt-2 text-sm text-[#b7b0a4]">{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</p>
       <dl className="mt-6 space-y-5">
         {rows.map(([label, value]) => (
           <div key={label.en}>
-            <dt className="text-xs uppercase tracking-[0.16em] text-[#f7931a]">{tx(locale, label)}</dt>
-            <dd className="mt-1 text-[15px] leading-relaxed text-[#f6f1e8]">{value}</dd>
+            <dt className="mono text-[11px] uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, label)}</dt>
+            <dd className="mt-1.5 text-[15px] leading-relaxed text-[#e9e2d6]">{value}</dd>
           </div>
         ))}
       </dl>

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
 const items = [
+  ['/scores', ui.navScores],
   ['/compare', ui.navCompare],
   ['/checker', ui.navChecker],
   ['/platforms', ui.navPlatforms],
@@ -24,7 +25,7 @@ export default function ToolsScreen() {
       {items.map(([href, label]) => (
         <Pressable key={href} onPress={() => router.push(href)}>
           <Card>
-            <Text style={{ color: colors.ink, fontFamily: 'Oswald_600SemiBold', fontSize: 28 }}>{tx(locale, label)}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Unbounded_700Bold', fontSize: 20 }}>{tx(locale, label)}</Text>
           </Card>
         </Pressable>
       ))}

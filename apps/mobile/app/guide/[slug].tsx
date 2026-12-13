@@ -14,8 +14,8 @@ export default function GuideScreen() {
       <Title>{tx(locale, guide.title)}</Title>
       <Muted>{tx(locale, guide.lede)}</Muted>
       {guide.sections.map((section) => (
-        <Text key={section.heading.en} style={{ color: colors.ink, fontFamily: 'Manrope_400Regular', lineHeight: 22 }}>
-          <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, section.heading)}{'\n'}</Text>
+        <Text key={section.heading.en} style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_400Regular', lineHeight: 22 }}>
+          <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, section.heading)}{'\n'}</Text>
           {tx(locale, section.body)}
         </Text>
       ))}

@@ -1,6 +1,6 @@
 import { useAppState } from '@/components/state';
-import { Disclaimer, Muted, Screen, Title, colors } from '@/components/ui';
-import { countryByCode, tx, ui } from '@cryptoclarity/content';
+import { Disclaimer, Muted, ScoreCard, Screen, Title, colors } from '@/components/ui';
+import { countryByCode, scoreByCode, tx, ui } from '@cryptoclarity/content';
 import { useLocalSearchParams } from 'expo-router';
 import { Linking, Text } from 'react-native';
 
@@ -20,10 +20,11 @@ export default function CountryScreen() {
   return (
     <Screen>
       <Title>{tx(locale, country.name)}</Title>
+      <ScoreCard score={scoreByCode[country.code]} title={tx(locale, country.name)} detail />
       <Muted>{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</Muted>
       {rows.map(([label, value]) => (
-        <Text key={label.en} style={{ color: colors.ink, fontFamily: 'Manrope_400Regular', lineHeight: 22 }}>
-          <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, label)}{'\n'}</Text>
+        <Text key={label.en} style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_400Regular', lineHeight: 22 }}>
+          <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, label)}{'\n'}</Text>
           {value}
         </Text>
       ))}

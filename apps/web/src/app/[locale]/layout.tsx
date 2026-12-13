@@ -11,12 +11,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const safe = isLocale(locale) ? locale : 'en';
-  const title = tx(safe, ui.hero1);
+  const title = tx(safe, ui.homeTitle);
   return {
-    title,
+    title: { absolute: title },
     description: tx(safe, ui.heroSub),
     alternates: { languages: Object.fromEntries(locales.map((code) => [code, `/${code}`])) },
-    openGraph: { images: [`/og?title=${encodeURIComponent(tx(safe, ui.hero3))}&kicker=CryptoCompass`] },
+    openGraph: { images: [`/og?title=${encodeURIComponent(tx(safe, ui.homeTitle).replace('CryptoCompass — ', ''))}&kicker=CryptoCompass`] },
   };
 }
 

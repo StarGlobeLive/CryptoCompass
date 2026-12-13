@@ -1,4 +1,5 @@
-import { countries, countryByCode, isLocale, tx, type Locale } from '@cryptoclarity/content';
+import { countries, countryByCode, isLocale, scoreByCode, tx, type Locale } from '@cryptoclarity/content';
+import { ScoreCard } from '@/components/score';
 import { CountryFacts } from '@/components/blocks';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -20,5 +21,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
   const country = countryByCode[code.toUpperCase()];
   if (!country) notFound();
-  return <CountryFacts locale={locale as Locale} country={country} />;
+  const safe = locale as Locale;
+  return (
+    <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="lg:sticky lg:top-32 lg:self-start"><ScoreCard locale={safe} score={scoreByCode[country.code]} title={tx(safe, country.name)} /></div>
+      <CountryFacts locale={safe} country={country} />
+    </div>
+  );
 }

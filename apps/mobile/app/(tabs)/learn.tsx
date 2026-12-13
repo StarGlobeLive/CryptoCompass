@@ -12,8 +12,8 @@ export default function LearnScreen() {
       {explainers.map((item) => (
         <Pressable key={item.slug} onPress={() => router.push(`/learn/${item.slug}`)}>
           <Card>
-            <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, item.eyebrow)}</Text>
-            <Text style={{ color: colors.ink, fontFamily: 'Oswald_600SemiBold', fontSize: 28 }}>{tx(locale, item.title)}</Text>
+            <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, item.eyebrow)}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Unbounded_700Bold', fontSize: 20 }}>{tx(locale, item.title)}</Text>
           </Card>
         </Pressable>
       ))}

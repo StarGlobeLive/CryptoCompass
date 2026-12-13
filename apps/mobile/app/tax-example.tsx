@@ -47,7 +47,7 @@ export default function TaxExampleScreen() {
       <Stack.Screen options={{ title: tx(locale, ui.navTaxCalc) }} />
       <Title>{tx(locale, ui.taxTitle)}</Title>
       <View style={{ borderColor: colors.orange, borderWidth: 2, borderRadius: 14, padding: 14, backgroundColor: 'rgba(247,147,26,0.12)', marginVertical: 8 }}>
-        <Text style={{ color: '#FFD9A8', fontFamily: 'Manrope_600SemiBold' }}>⚠ {tx(locale, ui.taxBanner)}</Text>
+        <Text style={{ color: '#FFD9A8', fontFamily: 'SpaceGrotesk_600SemiBold' }}>⚠ {tx(locale, ui.taxBanner)}</Text>
       </View>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 6 }}>{tx(locale, ui.taxCountry)}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>{taxCountries.map((c) => chip(c, country === c))}</View>
@@ -67,11 +67,11 @@ export default function TaxExampleScreen() {
         ) : (
           <>
             <Text style={{ color: colors.orange, fontSize: 12 }}>{tx(locale, ui.taxGain)}</Text>
-            <Text style={{ color: colors.ink, fontFamily: 'Oswald_600SemiBold', fontSize: 28 }}>{eur(result.gainEur)}{result.gainSats !== null ? `  ≈ ${result.gainSats.toLocaleString(locale)} sats` : ''}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Unbounded_700Bold', fontSize: 20 }}>{eur(result.gainEur)}{result.gainSats !== null ? `  ≈ ${result.gainSats.toLocaleString(locale)} sats` : ''}</Text>
             <Text style={{ color: colors.orange, fontSize: 12, marginTop: 8 }}>{tx(locale, ui.taxTaxable)}</Text>
-            <Text style={{ color: colors.ink, fontFamily: 'Oswald_600SemiBold', fontSize: 24 }}>{result.taxableEur === null ? tx(locale, ui.taxUnknownAmount) : eur(result.taxableEur)}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Unbounded_700Bold', fontSize: 17 }}>{result.taxableEur === null ? tx(locale, ui.taxUnknownAmount) : eur(result.taxableEur)}</Text>
             <Text style={{ color: colors.orange, fontSize: 12, marginTop: 8 }}>{tx(locale, ui.taxAmount)}</Text>
-            <Text style={{ color: colors.orange, fontFamily: 'Oswald_600SemiBold', fontSize: 28 }}>{result.taxEur === null ? tx(locale, ui.taxUnknownAmount) : eur(result.taxEur)}</Text>
+            <Text style={{ color: colors.orange, fontFamily: 'Unbounded_700Bold', fontSize: 20 }}>{result.taxEur === null ? tx(locale, ui.taxUnknownAmount) : eur(result.taxEur)}</Text>
             <Text style={{ color: colors.orange, fontSize: 12, marginTop: 12 }}>{tx(locale, ui.taxRule)}</Text>
             <Muted>{tx(locale, result.rule)}</Muted>
             <Pressable onPress={() => void Linking.openURL(result.source.url)}>

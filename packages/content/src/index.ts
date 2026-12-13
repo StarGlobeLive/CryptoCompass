@@ -14,6 +14,7 @@ import { europeMap } from './europe-map';
 export { dictionary, dictCategories, linkTerms, normalize, searchDictionary, termBySlug, termLetter } from './dictionary';
 export type { TermSegment } from './dictionary';
 export { bitcoinLaw, features, selfCustody } from './features';
+export * from './scores';
 export { taxCountries, taxCopy, taxExample } from './taxcalc';
 export type { TaxInput, TaxResult } from './taxcalc';
 

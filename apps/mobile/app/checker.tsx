@@ -31,7 +31,7 @@ export default function CheckerScreen() {
         <Muted>{tx(locale, current.prompt)}</Muted>
         {current.choices.map((choice) => (
           <Pressable key={choice.id} onPress={() => choose(choice.id)}>
-            <Card><Text style={{ color: colors.ink, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, choice.label)}</Text></Card>
+            <Card><Text style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, choice.label)}</Text></Card>
           </Pressable>
         ))}
       </Screen>
@@ -43,7 +43,7 @@ export default function CheckerScreen() {
       <Title>{tx(locale, ui.checkerTitle)}</Title>
       {items.map((item) => (
         <Card key={item.id}>
-          <Text style={{ color: colors.ink, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, item.title)}</Text>
+          <Text style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, item.title)}</Text>
           <Muted>{tx(locale, item.body)}</Muted>
         </Card>
       ))}

@@ -5,6 +5,7 @@ import {
   badgesFor,
   buildChecklist,
   countries,
+  scoreByCode,
   decodeAnswers,
   encodeAnswers,
   questions,
@@ -19,6 +20,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Disclaimer, Sources } from './blocks';
 import { useDepth } from './frame';
 import { ShareX } from './share';
+import { ConfidenceBadge, Gauge, SubBars } from './score';
 import { Linked } from './terms';
 
 export function ExplainerView({ locale, explainer }: { locale: Locale; explainer: Explainer }) {
@@ -90,6 +92,18 @@ export function CompareTool({ locale }: { locale: Locale }) {
       <div className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[720px] border-separate border-spacing-2 text-left text-sm">
           <thead>
+            <tr>
+              <th />
+              {picked.map((code) => (
+                <th key={'g' + code} className="panel hud rounded-2xl p-4 align-top">
+                  <div className="flex flex-col items-center gap-2">
+                    <Gauge value={scoreByCode[code].score} size={120} label={code} />
+                    <ConfidenceBadge locale={locale} level={scoreByCode[code].level} confidence={scoreByCode[code].confidence} />
+                  </div>
+                  <div className="mt-4 text-left font-normal"><SubBars locale={locale} score={scoreByCode[code]} compact /></div>
+                </th>
+              ))}
+            </tr>
             <tr>
               <th />
               {picked.map((code) => (
