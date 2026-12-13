@@ -1,0 +1,77 @@
+import { countries, countryByCode, grandfatherMonths } from './countries';
+import { explainers as coreExplainers } from './explainers';
+import { moreExplainers } from './explainers-rest';
+import { expoGo } from './expo-go';
+import { glossary } from './glossary';
+import { guides } from './guides';
+import { isLocale, L, locales, matchLocale, tx } from './locale';
+import { badges, badgesFor, buildChecklist, decodeAnswers, encodeAnswers, questions } from './quiz';
+import { serviceLabels } from './services';
+import { CHECKED, SRC } from './sources';
+import { keyDates, timeline } from './timeline';
+import { ui } from './ui';
+import { europeMap } from './europe-map';
+
+export const explainers = [...coreExplainers, ...moreExplainers];
+
+export function explainerBySlug(slug: string) {
+  return explainers.find((item) => item.slug === slug);
+}
+
+export function guideBySlug(slug: string) {
+  return guides.find((item) => item.slug === slug);
+}
+
+export function nextKeyDate(now = new Date()) {
+  const iso = now.toISOString().slice(0, 10);
+  return keyDates.find((event) => event.date >= iso) ?? null;
+}
+
+export const SATS_PER_BTC = 100_000_000;
+
+export function satsPerEuro(eurPerBtc: number): number | null {
+  if (!Number.isFinite(eurPerBtc) || eurPerBtc <= 0) return null;
+  return SATS_PER_BTC / eurPerBtc;
+}
+
+export {
+  badges,
+  badgesFor,
+  buildChecklist,
+  CHECKED,
+  countries,
+  countryByCode,
+  decodeAnswers,
+  encodeAnswers,
+  europeMap,
+  expoGo,
+  glossary,
+  grandfatherMonths,
+  guides,
+  isLocale,
+  keyDates,
+  L,
+  locales,
+  matchLocale,
+  questions,
+  serviceLabels,
+  SRC,
+  timeline,
+  tx,
+  ui,
+};
+
+export type { Answers } from './quiz';
+export type {
+  Badge,
+  ChecklistItem,
+  Country,
+  Explainer,
+  GlossaryEntry,
+  Guide,
+  L10n,
+  Locale,
+  QuizQuestion,
+  Source,
+  TimelineEvent,
+} from './types';

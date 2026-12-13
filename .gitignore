@@ -1,0 +1,17 @@
+node_modules
+.pnpm-store
+.turbo
+.next
+dist
+.expo
+expo-env.d.ts
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+ios
+android
+.vercel
+*.tsbuildinfo
+coverage

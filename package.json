@@ -1,0 +1,23 @@
+{
+  "name": "cryptoclarity",
+  "private": true,
+  "packageManager": "pnpm@10.33.4",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "register:refresh": "node scripts/refresh-esma-register.mjs",
+    "map:generate": "node scripts/generate-europe-map.mjs",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "expo:link": "node scripts/refresh-expo-link.mjs",
+    "news:check": "node scripts/check-news-sources.mjs"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.1",
+    "sharp": "^0.34.5",
+    "topojson-client": "^3.1.0",
+    "turbo": "^2.6.3",
+    "typescript": "^5.9.3"
+  }
+}
