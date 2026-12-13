@@ -25,7 +25,10 @@ const links = [
   ['/platforms', ui.navPlatforms],
   ['/news', ui.navNews],
   ['/pro', ui.navPro],
-  ['/glossary', ui.navGlossary],
+  ['/dictionary', ui.navDictionary],
+  ['/bitcoin-law', ui.navBitcoinLaw],
+  ['/self-custody', ui.navSelfCustody],
+  ['/tax-example', ui.navTaxCalc],
 ] as const;
 
 export function SiteFrame({ locale, children }: { locale: Locale; children: React.ReactNode }) {
@@ -146,9 +149,11 @@ export function SiteFrame({ locale, children }: { locale: Locale; children: Reac
 function Mark() {
   return (
     <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="6" fill="#070605" stroke="#f7931a" />
-      <path d="M10 8h10a8 8 0 0 1 0 16H10" fill="none" stroke="#f7931a" strokeWidth="2.4" />
-      <rect x="22" y="14" width="5" height="5" fill="#f7931a" />
+      <circle cx="16" cy="16" r="13.5" fill="#070605" stroke="#f7931a" strokeWidth="1.6" />
+      <path d="M16 3.6v2.6M16 25.8v2.6M3.6 16h2.6M25.8 16h2.6" stroke="#f7931a" strokeWidth="1.4" />
+      <path d="M16 6.5 19.4 16h-6.8z" fill="#f7931a" />
+      <path d="M16 25.5 19.4 16h-6.8z" fill="#5a4630" />
+      <circle cx="16" cy="16" r="1.7" fill="#070605" stroke="#f7931a" strokeWidth="1" />
     </svg>
   );
 }

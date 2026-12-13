@@ -1,6 +1,7 @@
 import {
   countries,
   explainers,
+  dictionary,
   guides,
   locales,
   type Locale,
@@ -10,7 +11,7 @@ import { siteUrl } from '@/lib/site-url';
 
 const base = siteUrl;
 
-const paths = ['', '/learn', '/compare', '/checker', '/platforms', '/news', '/pro', '/glossary', '/about', '/disclaimer', '/newsletter', '/app'];
+const paths = ['', '/learn', '/compare', '/checker', '/platforms', '/news', '/pro', '/dictionary', '/bitcoin-law', '/self-custody', '/tax-example', '/about', '/disclaimer', '/newsletter', '/app'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -28,6 +29,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
     for (const explainer of explainers) {
       entries.push({ url: `${base}/${locale}/learn/${explainer.slug}`, lastModified: now });
+    }
+    for (const entry of dictionary) {
+      entries.push({ url: base + '/' + locale + '/dictionary/' + entry.slug, lastModified: now });
     }
     for (const guide of guides) {
       entries.push({ url: `${base}/${locale}/pro/${guide.slug}`, lastModified: now });

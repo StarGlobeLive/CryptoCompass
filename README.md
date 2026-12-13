@@ -1,4 +1,4 @@
-# CryptoClarity
+# CryptoCompass
 
 Europe-first explanations of crypto rules, written for people who hold bitcoin. One content package feeds a Next.js site and an Expo app.
 

@@ -2,7 +2,7 @@
  * Write the Expo Go link after `eas update --json`.
  *
  *   cd apps/mobile
- *   pnpm dlx eas-cli update --branch production --message "CryptoClarity" --json --non-interactive > /tmp/eas-update.json
+ *   pnpm dlx eas-cli update --branch production --message "CryptoCompass" --json --non-interactive > /tmp/eas-update.json
  *   node scripts/refresh-expo-link.mjs /tmp/eas-update.json
  */
 import { readFileSync, writeFileSync } from 'node:fs';

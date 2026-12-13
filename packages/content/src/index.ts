@@ -11,6 +11,11 @@ import { CHECKED, SRC } from './sources';
 import { keyDates, timeline } from './timeline';
 import { ui } from './ui';
 import { europeMap } from './europe-map';
+export { dictionary, dictCategories, linkTerms, normalize, searchDictionary, termBySlug, termLetter } from './dictionary';
+export type { TermSegment } from './dictionary';
+export { bitcoinLaw, features, selfCustody } from './features';
+export { taxCountries, taxCopy, taxExample } from './taxcalc';
+export type { TaxInput, TaxResult } from './taxcalc';
 
 export const explainers = [...coreExplainers, ...moreExplainers];
 
@@ -66,6 +71,8 @@ export type {
   Badge,
   ChecklistItem,
   Country,
+  DictCategory,
+  DictEntry,
   Explainer,
   GlossaryEntry,
   Guide,

@@ -8,9 +8,9 @@ const sans = Manrope({ subsets: ['latin'], variable: '--font-manrope', weight: [
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: 'CryptoClarity', template: '%s · CryptoClarity' },
+  title: { default: 'CryptoCompass', template: '%s · CryptoCompass' },
   description: 'Europe-first explanations of crypto rules, written for people who hold bitcoin.',
-  applicationName: 'CryptoClarity',
+  applicationName: 'CryptoCompass',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

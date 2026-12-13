@@ -8,7 +8,10 @@ const items = [
   ['/compare', ui.navCompare],
   ['/checker', ui.navChecker],
   ['/platforms', ui.navPlatforms],
-  ['/glossary', ui.navGlossary],
+  ['/bitcoin-law', ui.navBitcoinLaw],
+  ['/self-custody', ui.navSelfCustody],
+  ['/tax-example', ui.navTaxCalc],
+  ['/dictionary', ui.navDictionary],
   ['/pro', ui.navPro],
   ['/about', ui.navAbout],
 ] as const;

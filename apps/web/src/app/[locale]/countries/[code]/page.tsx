@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale, code } = await params;
   const country = countryByCode[code.toUpperCase()];
   const safe = isLocale(locale) ? locale : 'en';
-  const title = country ? tx(safe, country.name) : 'CryptoClarity';
+  const title = country ? tx(safe, country.name) : 'CryptoCompass';
   return { title, openGraph: { images: [`/og?title=${encodeURIComponent(title)}`] } };
 }
 

@@ -18,20 +18,24 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import { Disclaimer, Sources } from './blocks';
 import { useDepth } from './frame';
+import { ShareX } from './share';
+import { Linked } from './terms';
 
 export function ExplainerView({ locale, explainer }: { locale: Locale; explainer: Explainer }) {
   const depth = useDepth();
   const reduce = useReducedMotion();
   const layer = depth === 'pro' ? explainer.pro : explainer.simple;
+  const usedIntro = new Set<string>();
+  const usedFlow = new Set<string>();
   return (
     <article>
       <p className="text-xs uppercase tracking-[0.22em] text-[#f7931a]">{tx(locale, explainer.eyebrow)}</p>
       <h1 className="display mt-2 text-6xl">{tx(locale, explainer.title)}</h1>
       <p className="mt-4 max-w-3xl text-xl leading-relaxed">{tx(locale, explainer.analogy)}</p>
-      <p className="mt-6 max-w-3xl text-[#d9d1c5]">{tx(locale, layer.lede)}</p>
+      <p className="mt-6 max-w-3xl text-[#d9d1c5]"><Linked locale={locale} text={tx(locale, layer.lede)} used={usedIntro} /></p>
       <ul className="mt-6 max-w-3xl list-disc space-y-3 pl-5">
         {layer.points.map((point) => (
-          <li key={point.en}>{tx(locale, point)}</li>
+          <li key={point.en}><Linked locale={locale} text={tx(locale, point)} used={usedIntro} /></li>
         ))}
       </ul>
       <h2 className="display mt-10 text-4xl">{tx(locale, ui.flowTitle)}</h2>
@@ -40,16 +44,17 @@ export function ExplainerView({ locale, explainer }: { locale: Locale; explainer
           <motion.li key={step.title.en} className="panel rounded-2xl p-4" initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
             <p className="display text-3xl text-[#f7931a]">0{index + 1}</p>
             <p className="mt-2 font-semibold">{tx(locale, step.title)}</p>
-            <p className="mt-2 text-sm text-[#d9d1c5]">{tx(locale, step.body)}</p>
+            <p className="mt-2 text-sm text-[#d9d1c5]"><Linked locale={locale} text={tx(locale, step.body)} used={usedFlow} /></p>
           </motion.li>
         ))}
       </ol>
       <aside className="panel mt-8 rounded-3xl p-5">
         <h2 className="text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.meansTitle)}</h2>
-        <p className="mt-2">{tx(locale, depth === 'pro' ? explainer.means.pro : explainer.means.simple)}</p>
+        <p className="mt-2"><Linked locale={locale} text={tx(locale, depth === 'pro' ? explainer.means.pro : explainer.means.simple)} /></p>
       </aside>
       <h2 className="mt-8 text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.cardSources)}</h2>
       <Sources locale={locale} sources={explainer.sources} />
+      <ShareX locale={locale} text={tx(locale, explainer.title)} path={'/' + locale + '/learn/' + explainer.slug} />
       <Disclaimer locale={locale} />
     </article>
   );

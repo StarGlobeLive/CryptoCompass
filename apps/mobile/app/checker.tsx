@@ -47,7 +47,7 @@ export default function CheckerScreen() {
           <Muted>{tx(locale, item.body)}</Muted>
         </Card>
       ))}
-      <Pressable onPress={() => void Clipboard.setStringAsync(`CryptoClarity ${JSON.stringify(answers)}`)}>
+      <Pressable onPress={() => void Clipboard.setStringAsync(`CryptoCompass ${JSON.stringify(answers)}`)}>
         <Text style={{ color: colors.orange }}>{tx(locale, ui.share)}</Text>
       </Pressable>
       {badges.filter((badge) => owned.includes(badge.id)).map((badge) => (

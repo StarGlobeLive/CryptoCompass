@@ -1,10 +1,10 @@
-# Deploy CryptoClarity
+# Deploy CryptoCompass
 
 No API keys are required to build or run the site. Bitcoin quotes use public endpoints (Kraken, then Coinbase, then CoinGecko) and fail quietly.
 
 ## Vercel (web)
 
-1. Push this repository to GitHub (`StarGlobeLive/CryptoClarity` or whichever remote you import).
+1. Push this repository to GitHub (`StarGlobeLive/CryptoCompass` or whichever remote you import).
 2. In Vercel, import the Git repository.
 3. Framework preset: **Next.js**.
 4. Root directory: **`apps/web`**.
@@ -27,7 +27,7 @@ The working directory for the build stays `apps/web`, so `pnpm build` runs Next.
 9. Environment variables: none.
 10. Node.js 22.
 
-`metadataBase`, the sitemap and robots read `NEXT_PUBLIC_SITE_URL` and fall back to `https://cryptoclarity.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` (for example `https://cryptoclarity.eu`) once a custom domain is live, then redeploy.
+`metadataBase`, the sitemap and robots read `NEXT_PUBLIC_SITE_URL` and fall back to `https://cryptocompass-eu.vercel.app`. Set `NEXT_PUBLIC_SITE_URL` (for example `https://cryptocompass.eu`) once a custom domain is live, then redeploy.
 
 ## EAS Update (Expo Go)
 
@@ -39,7 +39,7 @@ From `apps/mobile`:
 cd apps/mobile
 pnpm dlx eas-cli@latest init --id <project-id-if-reusing> --non-interactive --force
 pnpm dlx eas-cli@latest update:configure --non-interactive
-pnpm dlx eas-cli@latest update --branch production --message "CryptoClarity v1" --non-interactive --json > /tmp/eas-update.json
+pnpm dlx eas-cli@latest update --branch production --message "CryptoCompass v1" --non-interactive --json > /tmp/eas-update.json
 cd ../..
 node scripts/refresh-expo-link.mjs /tmp/eas-update.json
 ```

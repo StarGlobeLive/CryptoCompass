@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title,
     description: tx(safe, ui.heroSub),
     alternates: { languages: Object.fromEntries(locales.map((code) => [code, `/${code}`])) },
-    openGraph: { images: [`/og?title=${encodeURIComponent(tx(safe, ui.hero3))}&kicker=CryptoClarity`] },
+    openGraph: { images: [`/og?title=${encodeURIComponent(tx(safe, ui.hero3))}&kicker=CryptoCompass`] },
   };
 }
 

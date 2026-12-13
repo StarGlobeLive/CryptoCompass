@@ -99,3 +99,17 @@ export type Badge = {
   title: L10n;
   description: L10n;
 };
+
+export type DictCategory = 'regulation' | 'aml' | 'tax' | 'bitcoin' | 'market';
+
+export type DictEntry = {
+  slug: string;
+  category: DictCategory;
+  term: L10n;
+  simple: L10n;
+  pro: L10n;
+  related: string[];
+  sources: Source[];
+  /** Exact phrases that the inline linker may turn into a link to this entry. */
+  aliases: string[];
+};

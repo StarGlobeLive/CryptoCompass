@@ -72,7 +72,7 @@ function toObjects(csv) {
 }
 
 async function fetchText(url) {
-  const res = await fetch(url, { headers: { 'user-agent': 'CryptoClarity-register-refresh' } });
+  const res = await fetch(url, { headers: { 'user-agent': 'CryptoCompass-register-refresh' } });
   if (!res.ok) throw new Error(`${url} -> ${res.status}`);
   return res.text();
 }

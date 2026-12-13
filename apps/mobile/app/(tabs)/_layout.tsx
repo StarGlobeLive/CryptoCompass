@@ -19,6 +19,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: tx(locale, ui.navHome) }} />
       <Tabs.Screen name="learn" options={{ title: tx(locale, ui.navLearn) }} />
+      <Tabs.Screen name="dictionary" options={{ title: tx(locale, ui.navDictionary) }} />
       <Tabs.Screen name="tools" options={{ title: tx(locale, ui.navChecker) }} />
       <Tabs.Screen name="news" options={{ title: tx(locale, ui.navNews) }} />
     </Tabs>
