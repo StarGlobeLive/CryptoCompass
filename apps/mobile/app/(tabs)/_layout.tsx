@@ -10,9 +10,9 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
         headerTintColor: colors.ink,
-        headerTitleStyle: { fontFamily: 'Unbounded_700Bold', fontSize: 15 },
-        tabBarLabelStyle: { fontFamily: 'JetBrainsMono_700Bold', fontSize: 9.5, letterSpacing: 0.5 },
-        tabBarStyle: { backgroundColor: '#070505', borderTopColor: 'rgba(247,147,26,0.25)' },
+        headerTitleStyle: { fontFamily: 'Manrope_700Bold', fontSize: 15 },
+        tabBarLabelStyle: { fontFamily: 'Manrope_600SemiBold', fontSize: 11 },
+        tabBarStyle: { backgroundColor: 'rgba(10,10,12,0.96)', borderTopColor: 'rgba(255,255,255,0.08)' },
         tabBarActiveTintColor: colors.orange,
         tabBarInactiveTintColor: colors.muted,
         sceneStyle: { backgroundColor: colors.bg },

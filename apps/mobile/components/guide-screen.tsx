@@ -15,7 +15,7 @@ export function GuideScreen({ guide, path }: { guide: Guide; path: string }) {
       <LinkedText text={tx(locale, guide.lede)} onTerm={openTerm} style={{ color: colors.ink, fontSize: 18, lineHeight: 27 }} />
       {guide.sections.map((section) => (
         <Card key={section.heading.en}>
-          <Text style={{ color: colors.orange, fontFamily: 'Unbounded_700Bold', fontSize: 15, marginBottom: 6 }}>{tx(locale, section.heading)}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Manrope_700Bold', fontSize: 15, marginBottom: 6 }}>{tx(locale, section.heading)}</Text>
           <LinkedText text={tx(locale, section.body)} onTerm={openTerm} />
         </Card>
       ))}

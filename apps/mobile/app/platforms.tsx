@@ -21,18 +21,18 @@ export default function PlatformsScreen() {
         }}
         placeholder={tx(locale, ui.platformsPlaceholder)}
         placeholderTextColor="#887f74"
-        style={{ color: colors.ink, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 12, fontFamily: 'SpaceGrotesk_400Regular' }}
+        style={{ color: colors.ink, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 12, fontFamily: 'Manrope_400Regular' }}
       />
       {result && result.authorised.length + result.nonCompliant.length === 0 ? <Muted>{tx(locale, ui.platformsNone)}</Muted> : null}
       {result?.nonCompliant.map((row) => (
         <Card key={`${row.commercialName}-${row.decisionDate}`}>
-          <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{row.commercialName}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{row.commercialName}</Text>
           <Muted>{row.reason}</Muted>
         </Card>
       ))}
       {result?.authorised.map((row) => (
         <Card key={`${row.lei}-${row.legalName}`}>
-          <Text style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{row.commercialName}</Text>
+          <Text style={{ color: colors.ink, fontFamily: 'Manrope_600SemiBold' }}>{row.commercialName}</Text>
           <Muted>{`${row.home} · ${formatServices(row.services, locale)}`}</Muted>
         </Card>
       ))}

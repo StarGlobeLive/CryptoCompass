@@ -73,13 +73,13 @@ export function useTermSheet(): [React.ReactNode, (slug: string) => void] {
 }
 
 const styles = StyleSheet.create({
-  body: { color: colors.muted, fontFamily: 'SpaceGrotesk_400Regular', fontSize: 16, lineHeight: 24 },
+  body: { color: colors.muted, fontFamily: 'Manrope_400Regular', fontSize: 16, lineHeight: 24 },
   term: { color: colors.orange, textDecorationLine: 'underline', textDecorationStyle: 'dotted' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' },
   sheet: { backgroundColor: '#141210', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderColor: colors.line, borderWidth: 1, padding: 22, paddingBottom: 40 },
   grip: { alignSelf: 'center', width: 44, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: 14 },
-  sheetTitle: { color: colors.orange, fontFamily: 'Unbounded_700Bold', fontSize: 21, marginBottom: 8 },
-  link: { color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold', fontSize: 16 },
+  sheetTitle: { color: colors.orange, fontFamily: 'Manrope_700Bold', fontSize: 21, marginBottom: 8 },
+  link: { color: colors.orange, fontFamily: 'Manrope_600SemiBold', fontSize: 16 },
   share: { alignSelf: 'flex-start', borderColor: colors.line, borderWidth: 1, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, marginVertical: 12 },
-  shareText: { color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' },
+  shareText: { color: colors.orange, fontFamily: 'Manrope_600SemiBold' },
 });

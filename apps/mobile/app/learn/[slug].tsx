@@ -16,7 +16,7 @@ export default function ExplainerScreen() {
   const usedFlow = new Set<string>();
   return (
     <Screen>
-      <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, item.eyebrow)}</Text>
+      <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, item.eyebrow)}</Text>
       <Title>{tx(locale, item.title)}</Title>
       <Muted>{tx(locale, item.analogy)}</Muted>
       <LinkedText text={tx(locale, layer.lede)} used={usedIntro} onTerm={openTerm} />
@@ -24,8 +24,8 @@ export default function ExplainerScreen() {
       <Title>{tx(locale, ui.flowTitle)}</Title>
       {item.flow.map((step, index) => (
         <Card key={step.title.en}>
-          <Text style={{ color: colors.orange, fontFamily: 'Unbounded_700Bold', fontSize: 17 }}>0{index + 1}</Text>
-          <Text style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, step.title)}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Manrope_700Bold', fontSize: 17 }}>0{index + 1}</Text>
+          <Text style={{ color: colors.ink, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, step.title)}</Text>
           <LinkedText text={tx(locale, step.body)} used={usedFlow} onTerm={openTerm} />
         </Card>
       ))}

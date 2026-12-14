@@ -10,7 +10,6 @@ import { serviceLabels } from './services';
 import { CHECKED, SRC } from './sources';
 import { keyDates, timeline } from './timeline';
 import { ui } from './ui';
-import { europeMap } from './europe-map';
 export { dictionary, dictCategories, linkTerms, normalize, searchDictionary, termBySlug, termLetter } from './dictionary';
 export type { TermSegment } from './dictionary';
 export { bitcoinLaw, features, selfCustody } from './features';
@@ -51,7 +50,6 @@ export {
   countryByCode,
   decodeAnswers,
   encodeAnswers,
-  europeMap,
   expoGo,
   glossary,
   grandfatherMonths,

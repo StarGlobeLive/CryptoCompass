@@ -11,9 +11,9 @@ export default function CountryScreen() {
   if (!country) return <Screen><Title>{tx(locale, ui.notFound)}</Title></Screen>;
   const rows = [
     [ui.cardRegulator, `${country.regulatorName}. ${tx(locale, country.regulatorNote)}`],
-    [ui.cardMica, tx(locale, country.mica)],
+    [country.area === 'world' ? ui.cardRegime : ui.cardMica, tx(locale, country.mica)],
     [ui.cardTax, tx(locale, country.taxSummary)],
-    [ui.cardDac8, tx(locale, country.dac8)],
+    [country.area === 'world' ? ui.cardReporting : ui.cardDac8, tx(locale, country.dac8)],
     [ui.cardExceptions, tx(locale, country.exceptions)],
     [ui.cardBitcoin, tx(locale, country.bitcoin)],
   ] as const;
@@ -23,13 +23,13 @@ export default function CountryScreen() {
       <ScoreCard score={scoreByCode[country.code]} title={tx(locale, country.name)} detail />
       <Muted>{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</Muted>
       {rows.map(([label, value]) => (
-        <Text key={label.en} style={{ color: colors.ink, fontFamily: 'SpaceGrotesk_400Regular', lineHeight: 22 }}>
-          <Text style={{ color: colors.orange, fontFamily: 'SpaceGrotesk_600SemiBold' }}>{tx(locale, label)}{'\n'}</Text>
+        <Text key={label.en} style={{ color: '#D1D1D6', fontFamily: 'Manrope_400Regular', fontSize: 15.5, lineHeight: 23, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 12 }}>
+          <Text style={{ color: colors.cyan, fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, letterSpacing: 1.1 }}>{tx(locale, label).toUpperCase()}{'\n'}</Text>
           {value}
         </Text>
       ))}
       {country.links.map((link) => (
-        <Text key={link.url} style={{ color: colors.orange }} onPress={() => void Linking.openURL(link.url)}>{tx(locale, link.label)}</Text>
+        <Text key={link.url} style={{ color: colors.cyan, fontFamily: 'Manrope_600SemiBold' }} onPress={() => void Linking.openURL(link.url)}>{tx(locale, link.label)}</Text>
       ))}
       <Disclaimer />
     </Screen>
