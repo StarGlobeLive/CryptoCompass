@@ -15,6 +15,8 @@ export { dictionary, dictCategories, linkTerms, normalize, searchDictionary, ter
 export type { TermSegment } from './dictionary';
 export { bitcoinLaw, features, selfCustody } from './features';
 export * from './scores';
+export { centroids, numericToAlpha2, quickJurisdictions, tinyJurisdictions, worldCountries, worldScoreTable, WSRC } from './world';
+export { europeCountries } from './countries';
 export { taxCountries, taxCopy, taxExample } from './taxcalc';
 export type { TaxInput, TaxResult } from './taxcalc';
 

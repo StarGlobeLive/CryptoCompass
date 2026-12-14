@@ -53,7 +53,7 @@ export default function TaxExampleScreen() {
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>{taxCountries.map((c) => chip(c, country === c))}</View>
       <Text style={{ color: colors.muted, fontSize: 13, marginTop: 10 }}>{tx(locale, ui.taxOther)}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 6 }}>
-        {countries.filter((c) => !(taxCountries as readonly string[]).includes(c.code)).map((c) => chip(c.code, country === c.code, true))}
+        {countries.filter((c) => c.area !== 'world' && !(taxCountries as readonly string[]).includes(c.code)).map((c) => chip(c.code, country === c.code, true))}
       </ScrollView>
       <Field label={tx(locale, ui.taxSats)} value={sats} onChange={(v) => setSats(v.replace(/[^0-9]/g, ''))} />
       <Field label={tx(locale, ui.taxBuy)} value={buyEur} onChange={setBuyEur} />

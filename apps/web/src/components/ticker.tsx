@@ -1,5 +1,6 @@
 'use client';
 
+import { Segmented } from './segmented';
 import { satsPerEuro, tx, ui, type Locale } from '@cryptoclarity/content';
 import { createContext, useContext, useEffect, useState } from 'react';
 
@@ -52,7 +53,7 @@ function Change({ value }: { value: number | null }) {
   if (value === null) return null;
   const up = value >= 0;
   return (
-    <span className="mono" style={{ color: up ? '#3ff3a0' : '#ff6b6b' }}>
+    <span className="mono" style={{ color: up ? '#34d399' : '#ff6b6b' }}>
       {up ? '▲' : '▼'} {Math.abs(value).toFixed(2)}%
     </span>
   );
@@ -63,32 +64,16 @@ export function HeroTicker({ locale }: { locale: Locale }) {
   const spe = quote ? satsPerEuro(quote.eur) : null;
   const perEuro = spe ? Math.round(spe) : null;
   return (
-    <div className="panel hud glow scan-sweep rounded-[28px] p-5 sm:p-7" title={tx(locale, ui.tickerNote)}>
+    <div className="relative" title={tx(locale, ui.tickerNote)}>
       <div className="flex items-center justify-between gap-3">
         <p className="kicker flex items-center gap-2">
           <span className="live-dot" key={pulse} /> {tx(locale, ui.tickerLive)} · {sats ? 'SATS / EUR' : 'BTC / EUR'}
         </p>
-        <div className="flex rounded-full border border-[rgba(94,242,230,0.3)] p-0.5" role="group">
-          {[
-            [false, '₿ €', ui.tickerBtc],
-            [true, 'sats', ui.tickerSats],
-          ].map(([value, label, aria]) => (
-            <button
-              key={String(value)}
-              type="button"
-              aria-pressed={sats === value}
-              aria-label={tx(locale, aria as typeof ui.tickerBtc)}
-              onClick={() => setSats(value as boolean)}
-              className={`mono min-h-9 rounded-full px-3 text-xs ${sats === value ? 'bg-[#5ef2e6] text-black' : 'text-[#a9a297]'}`}
-            >
-              {label as string}
-            </button>
-          ))}
-        </div>
+        <Segmented size="sm" label="BTC / sats" value={sats ? 'sats' : 'btc'} onChange={(v) => setSats(v === 'sats')} items={[{ value: 'btc', label: '₿ €' }, { value: 'sats', label: 'sats' }]} />
       </div>
-      <p className="mono glow-text mt-4 whitespace-nowrap text-[clamp(2.6rem,9vw,5.6rem)] font-bold leading-none tracking-[-0.05em] text-[#fff4e4]" aria-live="polite">
+      <p className="display mt-5 whitespace-nowrap text-[clamp(3rem,10vw,6.2rem)] leading-none tabular-nums tracking-[-0.055em] text-[#f5f5f7]" aria-live="polite">
         {failed && !quote ? (
-          <span className="text-2xl text-[#a9a297]">{tx(locale, ui.tickerUnavailable)}</span>
+          <span className="text-2xl text-[#a1a1aa]">{tx(locale, ui.tickerUnavailable)}</span>
         ) : !quote ? (
           <span className="animate-pulse text-[#5a4630]">€ ——,———</span>
         ) : sats ? (
@@ -106,9 +91,9 @@ export function HeroTicker({ locale }: { locale: Locale }) {
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {quote ? (
           <>
-            <span className="text-[#a9a297]">{tx(locale, ui.ticker24h)} <Change value={quote.change24h} /></span>
-            <span className="mono text-[#a9a297]">{sats ? `1 BTC = €${Math.round(quote.eur).toLocaleString(locale)}` : `1 € = ${perEuro!.toLocaleString(locale)} sats`}</span>
-            <span className="mono text-xs text-[#6f685f]">{tx(locale, ui.tickerSource)}: {quote.source}</span>
+            <span className="text-[#a1a1aa]">{tx(locale, ui.ticker24h)} <Change value={quote.change24h} /></span>
+            <span className="mono text-[#a1a1aa]">{sats ? `1 BTC = €${Math.round(quote.eur).toLocaleString(locale)}` : `1 € = ${perEuro!.toLocaleString(locale)} sats`}</span>
+            <span className="mono text-xs text-[#6e6e73]">{tx(locale, ui.tickerSource)}: {quote.source}</span>
           </>
         ) : null}
       </div>
@@ -126,15 +111,15 @@ export function CompactTicker({ locale, visible }: { locale: Locale; visible: bo
       onClick={() => setSats(!sats)}
       title={tx(locale, ui.tickerNote)}
       aria-label={tx(locale, sats ? ui.tickerBtc : ui.tickerSats)}
-      className={`mono items-center gap-2 rounded-full border border-[rgba(247,147,26,0.4)] bg-[rgba(4,3,3,0.6)] px-3.5 text-sm transition-all duration-300 min-h-10 ${visible ? 'inline-flex opacity-100' : 'pointer-events-none hidden opacity-0 md:inline-flex'}`}
+      className={`mono items-center gap-2 rounded-full bg-white/[0.07] px-3.5 text-sm transition-all duration-300 min-h-10 ${visible ? 'inline-flex opacity-100' : 'pointer-events-none hidden opacity-0 md:inline-flex'}`}
     >
       <span className="live-dot" />
       {failed && !quote ? (
-        <span className="text-[#a9a297]">BTC —</span>
+        <span className="text-[#a1a1aa]">BTC —</span>
       ) : quote ? (
         <>
-          <span className="font-bold text-[#fff4e4]">{sats ? `${perEuro!.toLocaleString(locale)} sats/€` : `€${Math.round(quote.eur).toLocaleString(locale)}`}</span>
-          {quote.change24h !== null ? <span className="text-xs" style={{ color: quote.change24h >= 0 ? '#3ff3a0' : '#ff6b6b' }}>{quote.change24h >= 0 ? '+' : ''}{quote.change24h.toFixed(1)}%</span> : null}
+          <span className="font-bold text-[#f5f5f7]">{sats ? `${perEuro!.toLocaleString(locale)} sats/€` : `€${Math.round(quote.eur).toLocaleString(locale)}`}</span>
+          {quote.change24h !== null ? <span className="text-xs" style={{ color: quote.change24h >= 0 ? '#34d399' : '#ff6b6b' }}>{quote.change24h >= 0 ? '+' : ''}{quote.change24h.toFixed(1)}%</span> : null}
         </>
       ) : (
         <span className="text-[#5a4630]">BTC</span>

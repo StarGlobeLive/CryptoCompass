@@ -46,7 +46,7 @@ function TermLink({ locale, slug, label }: { locale: Locale; slug: string; label
         {label}
       </button>
       {open ? (
-        <span id={id} role="tooltip" className="panel absolute left-0 top-full z-40 mt-2 block w-72 rounded-2xl p-4 text-left text-sm leading-relaxed text-[#f6f1e8] shadow-2xl">
+        <span id={id} role="tooltip" className="panel absolute left-0 top-full z-40 mt-2 block w-72 rounded-2xl p-4 text-left text-sm leading-relaxed text-[#f5f5f7] shadow-2xl">
           <span className="display block text-xl text-[#f7931a]">{tx(locale, entry.term)}</span>
           <span className="mt-2 block">{tx(locale, depth === 'pro' ? entry.pro : entry.simple)}</span>
           <Link href={`/${locale}/dictionary/${entry.slug}`} className="mt-3 block text-[#f7931a] underline-offset-4 hover:underline">

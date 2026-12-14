@@ -1,4 +1,5 @@
 import { countries, grandfatherMonths } from './countries';
+import { worldScoreTable } from './world';
 import { L } from './locale';
 import { SRC } from './sources';
 import type { Country, L10n, Locale, Source } from './types';
@@ -22,7 +23,7 @@ export type ConfidenceLevel = 'high' | 'medium' | 'low';
 
 export type SubScore = { key: ScoreKey; value: number | null; certainty: Certainty; why: L10n; source?: Source };
 export type CountryScore = { code: string; score: number; confidence: number; level: ConfidenceLevel; parts: SubScore[] };
-export type RegionScore = { id: 'eu' | 'eea' | 'CH' | 'MC'; label: L10n; score: number; confidence: number; level: ConfidenceLevel; members: string[] };
+export type RegionScore = { id: 'eu' | 'eea' | 'CH' | 'MC' | 'world'; label: L10n; score: number; confidence: number; level: ConfidenceLevel; members: string[] };
 
 export const scoreWeights: Record<ScoreKey, number> = { clarity: 0.25, access: 0.2, tax: 0.25, reporting: 0.15, custody: 0.15 };
 export const scoreKeys = Object.keys(scoreWeights) as ScoreKey[];
@@ -50,10 +51,10 @@ export const scoreExplain: Record<ScoreKey, L10n> = {
     'Gilt das Zulassungsregime und ist es geklärt? EU: MiCA gilt, die Übergangsfrist nach ESMA-Artikel 143 ist vorbei; eine kürzere nationale Frist zählt mehr (6 Monate 90 → 18 Monate 80). EWR: 60, Startdatum lokal zu bestätigen. Schweiz: 85, DLT-Gesetz seit 2021 voll in Kraft. Monaco: 35, Zulassungsgesetz in Kraft, aber restriktiver Entwurf hängig.',
   ),
   access: L(
-    'Can you reach licensed providers? Half is the passport: any MiCA-authorised firm can serve EU residents (60; EEA 50, to confirm). Half is the home ecosystem: 20 + 15 × log2(1 + home-authorised CASPs) from the ESMA register snapshot, capped at 100. Outside the ESMA register: unknown.',
-    'Kun je vergunde aanbieders bereiken? De helft is het paspoort: elke MiCA-vergunde onderneming mag EU-inwoners bedienen (60; EER 50, te bevestigen). De helft is het thuis-ecosysteem: 20 + 15 × log2(1 + in het land vergunde CASP’s) uit de ESMA-registermomentopname, maximaal 100. Buiten het ESMA-register: onbekend.',
-    'Pouvez-vous accéder à des prestataires agréés ? Moitié passeport : toute entreprise agréée MiCA peut servir les résidents de l’UE (60 ; EEE 50, à confirmer). Moitié écosystème national : 20 + 15 × log2(1 + CASP agréés dans le pays) selon l’instantané du registre ESMA, plafonné à 100. Hors registre ESMA : inconnu.',
-    'Erreichst du zugelassene Anbieter? Die Hälfte ist der Pass: jede MiCA-zugelassene Firma darf EU-Bewohner bedienen (60; EWR 50, zu bestätigen). Die Hälfte ist das Heim-Ökosystem: 20 + 15 × log2(1 + im Land zugelassene CASP) laut ESMA-Registerstand, maximal 100. Ausserhalb des ESMA-Registers: unbekannt.',
+    'Can you reach licensed providers? Half is the passport: any MiCA-authorised firm can serve EU residents (60; EEA 50, to confirm). Half is the home ecosystem: 20 + 15 × log2(1 + home-authorised CASPs) from the ESMA register snapshot, capped at 100. Outside the ESMA register: unknown. Beyond Europe: 60 and partial where a national licence or registration regime with a public register is confirmed, since providers are not counted.',
+    'Kun je vergunde aanbieders bereiken? De helft is het paspoort: elke MiCA-vergunde onderneming mag EU-inwoners bedienen (60; EER 50, te bevestigen). De helft is het thuis-ecosysteem: 20 + 15 × log2(1 + in het land vergunde CASP’s) uit de ESMA-registermomentopname, maximaal 100. Buiten het ESMA-register: onbekend. Buiten Europa: 60 en gedeeltelijk waar een nationaal vergunnings- of registratieregime met openbaar register bevestigd is, omdat aanbieders niet geteld worden.',
+    'Pouvez-vous accéder à des prestataires agréés ? Moitié passeport : toute entreprise agréée MiCA peut servir les résidents de l’UE (60 ; EEE 50, à confirmer). Moitié écosystème national : 20 + 15 × log2(1 + CASP agréés dans le pays) selon l’instantané du registre ESMA, plafonné à 100. Hors registre ESMA : inconnu. Hors Europe : 60 et partiel lorsqu’un régime national d’agrément ou d’enregistrement avec registre public est confirmé, les prestataires n’étant pas comptés.',
+    'Erreichst du zugelassene Anbieter? Die Hälfte ist der Pass: jede MiCA-zugelassene Firma darf EU-Bewohner bedienen (60; EWR 50, zu bestätigen). Die Hälfte ist das Heim-Ökosystem: 20 + 15 × log2(1 + im Land zugelassene CASP) laut ESMA-Registerstand, maximal 100. Ausserhalb des ESMA-Registers: unbekannt. Ausserhalb Europas: 60 und teilweise, wo ein nationales Lizenz- oder Registrierungsregime mit öffentlichem Register bestätigt ist, da Anbieter nicht gezählt werden.',
   ),
   tax: L(
     'Only where an official page was read: tax-free private gains (CH; DE after one year) 85, a 10% rate with a €10,000 exemption (BE) 70, a wealth-based box 3 without a confirmed rate (NL) 45 and partial, a flat 31.4% (FR) 35. Everywhere else: unknown.',
@@ -138,8 +139,16 @@ export function levelFor(confidence: number): ConfidenceLevel {
   return confidence >= 0.8 ? 'high' : confidence >= 0.55 ? 'medium' : 'low';
 }
 
+function worldParts(c: Country): SubScore[] {
+  const row = worldScoreTable[c.code] ?? {};
+  return scoreKeys.map((key) => {
+    const p = row[key];
+    return p ? { key, value: p.value, certainty: p.certainty, why: p.why, source: p.source } : { key, value: null, certainty: 'unknown' as const, why: unknownWhy };
+  });
+}
+
 export function scoreCountry(c: Country): CountryScore {
-  const parts = [clarity(c), access(c), tax(c), reporting(c), custody(c)];
+  const parts = c.area === 'world' ? worldParts(c) : [clarity(c), access(c), tax(c), reporting(c), custody(c)];
   let score = 0;
   let confidence = 0;
   for (const p of parts) {
@@ -163,6 +172,10 @@ function avg(codes: string[]): { score: number; confidence: number } {
 
 const euCodes = countries.filter((c) => c.region === 'eu').map((c) => c.code);
 const eeaCodes = countries.filter((c) => c.region === 'eea').map((c) => c.code);
+export const worldCodes = countries.filter((c) => c.area === 'world').map((c) => c.code);
+export const europeCodes = countries.filter((c) => c.area !== 'world').map((c) => c.code);
+export const worldRanking: CountryScore[] = scoreRanking.filter((s) => worldCodes.includes(s.code));
+export const europeRanking: CountryScore[] = scoreRanking.filter((s) => !worldCodes.includes(s.code));
 
 export const regionScores: RegionScore[] = [
   { id: 'eu', label: L('EU-27 average', 'EU-27 gemiddelde', 'Moyenne UE-27', 'EU-27-Schnitt'), members: euCodes, ...avg(euCodes), level: levelFor(avg(euCodes).confidence) },
@@ -170,6 +183,8 @@ export const regionScores: RegionScore[] = [
   { id: 'CH', label: L('Switzerland', 'Zwitserland', 'Suisse', 'Schweiz'), members: ['CH'], ...avg(['CH']), level: levelFor(avg(['CH']).confidence) },
   { id: 'MC', label: L('Monaco', 'Monaco', 'Monaco', 'Monaco'), members: ['MC'], ...avg(['MC']), level: levelFor(avg(['MC']).confidence) },
 ];
+
+export const worldRegion: RegionScore = { id: 'world', label: L('Beyond Europe', 'Buiten Europa', 'Hors Europe', 'Ausserhalb Europas'), members: worldCodes, ...avg(worldCodes), level: levelFor(avg(worldCodes).confidence) };
 
 export const scoreCopy = {
   title: L('CryptoCompass Score', 'CryptoCompass Score', 'Score CryptoCompass', 'CryptoCompass Score'),

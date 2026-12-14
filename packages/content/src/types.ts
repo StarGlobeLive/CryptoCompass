@@ -35,6 +35,8 @@ export type Country = {
   code: string;
   name: L10n;
   region: 'eu' | 'eea' | 'other';
+  /** Europe (default) or the worldwide set outside Europe. */
+  area?: 'europe' | 'world';
   regulatorName: string;
   regulatorUrl: string;
   regulatorNote: L10n;

@@ -2,7 +2,7 @@ import { tx, type Country, type L10n, type Locale, type Source } from '@cryptocl
 import { ui } from '@cryptoclarity/content';
 
 export function Disclaimer({ locale }: { locale: Locale }) {
-  return <p className="mt-6 text-sm text-[#b7b0a4]">{tx(locale, ui.resultDisclaimer)} {tx(locale, ui.disclaimerShort)}</p>;
+  return <p className="mt-6 text-sm text-[#a1a1aa]">{tx(locale, ui.resultDisclaimer)} {tx(locale, ui.disclaimerShort)}</p>;
 }
 
 export function Sources({ locale, sources }: { locale: Locale; sources: Source[] }) {
@@ -13,7 +13,7 @@ export function Sources({ locale, sources }: { locale: Locale; sources: Source[]
           <a className="text-[#f7931a] underline-offset-4 hover:underline" href={source.url} rel="noreferrer">
             {source.label}
           </a>
-          <span className="text-[#b7b0a4]"> · {tx(locale, ui.cardChecked)} {source.lastChecked}</span>
+          <span className="text-[#a1a1aa]"> · {tx(locale, ui.cardChecked)} {source.lastChecked}</span>
         </li>
       ))}
     </ul>
@@ -23,30 +23,30 @@ export function Sources({ locale, sources }: { locale: Locale; sources: Source[]
 export function CountryFacts({ locale, country }: { locale: Locale; country: Country }) {
   const rows: [L10n, string][] = [
     [ui.cardRegulator, `${country.regulatorName}. ${tx(locale, country.regulatorNote)}`],
-    [ui.cardMica, tx(locale, country.mica)],
+    [country.area === 'world' ? ui.cardRegime : ui.cardMica, tx(locale, country.mica)],
     [ui.cardTax, tx(locale, country.taxSummary)],
-    [ui.cardDac8, tx(locale, country.dac8)],
+    [country.area === 'world' ? ui.cardReporting : ui.cardDac8, tx(locale, country.dac8)],
     [ui.cardExceptions, tx(locale, country.exceptions)],
     [ui.cardBitcoin, tx(locale, country.bitcoin)],
   ];
   return (
-    <article className="panel hud rounded-3xl p-5 sm:p-7">
-      <p className="kicker">{country.region === 'eu' ? tx(locale, ui.regionEu) : country.region === 'eea' ? tx(locale, ui.regionEea) : tx(locale, ui.regionOther)}</p>
+    <article className="py-2">
+      <p className="kicker kicker-reg">{country.area === 'world' ? tx(locale, ui.regionWorld) : country.region === 'eu' ? tx(locale, ui.regionEu) : country.region === 'eea' ? tx(locale, ui.regionEea) : tx(locale, ui.regionOther)}</p>
       <h2 className="display mt-2 text-5xl">{tx(locale, country.name)}</h2>
-      <p className="mt-2 text-sm text-[#b7b0a4]">{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</p>
-      <dl className="mt-6 space-y-5">
+      <p className="mt-3"><span className={country.taxCertainty === 'verified' ? 'tag tag-safe' : 'tag tag-warn'}>{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</span></p>
+      <dl className="mt-6 divide-hair">
         {rows.map(([label, value]) => (
-          <div key={label.en}>
-            <dt className="mono text-[11px] uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, label)}</dt>
-            <dd className="mt-1.5 text-[15px] leading-relaxed text-[#e9e2d6]">{value}</dd>
+          <div key={label.en} className="py-5">
+            <dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#8fb0f5]">{tx(locale, label)}</dt>
+            <dd className="mt-2 text-[16px] leading-relaxed text-[#d1d1d6]">{value}</dd>
           </div>
         ))}
       </dl>
-      <h3 className="mt-6 text-sm uppercase tracking-[0.16em] text-[#f7931a]">{tx(locale, ui.cardSources)}</h3>
+      <h3 className="mt-6 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#8e8e93]">{tx(locale, ui.cardSources)}</h3>
       <ul className="mt-2 space-y-1 text-sm">
         {country.links.map((link) => (
           <li key={link.url}>
-            <a className="text-[#f7931a] hover:underline" href={link.url} rel="noreferrer">{tx(locale, link.label)}</a>
+            <a className="text-[#8fb0f5] hover:underline" href={link.url} rel="noreferrer">{tx(locale, link.label)}</a>
           </li>
         ))}
       </ul>

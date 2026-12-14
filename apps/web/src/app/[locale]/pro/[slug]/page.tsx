@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       ))}
       <Sources locale={safe} sources={guide.sources} />
       <Disclaimer locale={safe} />
-      <p className="mt-4 text-sm text-[#b7b0a4]">{tx(safe, ui.proHint)}</p>
+      <p className="mt-4 text-sm text-[#a1a1aa]">{tx(safe, ui.proHint)}</p>
     </article>
   );
 }

@@ -1,6 +1,7 @@
 import { L } from './locale';
 import { SRC } from './sources';
 import type { Country, L10n } from './types';
+import { worldCountries } from './world';
 
 const esma = { label: L('ESMA MiCA page', 'ESMA MiCA-pagina', 'Page MiCA de l’ESMA', 'ESMA-MiCA-Seite'), url: SRC.esmaMica.url };
 const dac8Link = { label: L('European Commission — DAC8', 'Europese Commissie — DAC8', 'Commission européenne — DAC8', 'Europäische Kommission — DAC8'), url: SRC.dac8Page.url };
@@ -193,7 +194,7 @@ const itNote = L(
   'Die ESMA-Liste sagt, Unternehmen im italienischen AML/TF-Register oder derselben Gruppe hätten bis zum 30. Dezember 2025 einen MiCA-Antrag stellen müssen, um die Übergangsfrist zu nutzen. Dieses Datum ist vorbei.',
 );
 
-export const countries: Country[] = [
+const europe: Country[] = [
   build({ code: 'AT', name: L('Austria', 'Oostenrijk', 'Autriche', 'Österreich'), region: 'eu', months: 12, regulatorName: 'FMA', regulatorUrl: 'https://www.fma.gv.at' }),
   build({
     code: 'BE',
@@ -439,11 +440,15 @@ export const countries: Country[] = [
   }),
 ];
 
+export const europeCountries: Country[] = europe.map((c) => ({ ...c, area: 'europe' as const }));
+export { worldCountries };
+export const countries: Country[] = [...europeCountries, ...worldCountries];
+
 export const countryByCode: Record<string, Country> = Object.fromEntries(countries.map((c) => [c.code, c]));
 
 export function grandfatherMonths(code: string): number | null {
   const found = countries.find((c) => c.code === code);
-  if (!found || found.region === 'other') return null;
+  if (!found || found.region === 'other' || found.area === 'world') return null;
   const match = found.mica.en.match(/(\d+)-month/);
   return match ? Number(match[1]) : null;
 }

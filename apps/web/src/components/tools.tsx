@@ -34,7 +34,7 @@ export function ExplainerView({ locale, explainer }: { locale: Locale; explainer
       <p className="text-xs uppercase tracking-[0.22em] text-[#f7931a]">{tx(locale, explainer.eyebrow)}</p>
       <h1 className="display mt-2 text-6xl">{tx(locale, explainer.title)}</h1>
       <p className="mt-4 max-w-3xl text-xl leading-relaxed">{tx(locale, explainer.analogy)}</p>
-      <p className="mt-6 max-w-3xl text-[#d9d1c5]"><Linked locale={locale} text={tx(locale, layer.lede)} used={usedIntro} /></p>
+      <p className="mt-6 max-w-3xl text-[#c7c7cc]"><Linked locale={locale} text={tx(locale, layer.lede)} used={usedIntro} /></p>
       <ul className="mt-6 max-w-3xl list-disc space-y-3 pl-5">
         {layer.points.map((point) => (
           <li key={point.en}><Linked locale={locale} text={tx(locale, point)} used={usedIntro} /></li>
@@ -46,7 +46,7 @@ export function ExplainerView({ locale, explainer }: { locale: Locale; explainer
           <motion.li key={step.title.en} className="panel rounded-2xl p-4" initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
             <p className="display text-3xl text-[#f7931a]">0{index + 1}</p>
             <p className="mt-2 font-semibold">{tx(locale, step.title)}</p>
-            <p className="mt-2 text-sm text-[#d9d1c5]"><Linked locale={locale} text={tx(locale, step.body)} used={usedFlow} /></p>
+            <p className="mt-2 text-sm text-[#c7c7cc]"><Linked locale={locale} text={tx(locale, step.body)} used={usedFlow} /></p>
           </motion.li>
         ))}
       </ol>
@@ -81,7 +81,7 @@ export function CompareTool({ locale }: { locale: Locale }) {
   return (
     <div>
       <h1 className="display text-6xl">{tx(locale, ui.compareTitle)}</h1>
-      <p className="mt-3 max-w-2xl text-[#d9d1c5]">{tx(locale, ui.compareHint)}</p>
+      <p className="mt-3 max-w-2xl text-[#c7c7cc]">{tx(locale, ui.compareHint)}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {countries.map((country) => (
           <button key={country.code} type="button" onClick={() => toggle(country.code)} className={`min-h-10 rounded-full px-3 text-sm ${picked.includes(country.code) ? 'bg-[#f7931a] text-black' : 'border border-[rgba(247,147,26,0.3)]'}`}>
@@ -166,7 +166,7 @@ export function Checker({ locale, initial }: { locale: Locale; initial?: string 
     return (
       <div>
         <h1 className="display text-6xl">{tx(locale, ui.checkerTitle)}</h1>
-        <p className="mt-3 max-w-2xl text-[#d9d1c5]">{tx(locale, ui.checkerHint)}</p>
+        <p className="mt-3 max-w-2xl text-[#c7c7cc]">{tx(locale, ui.checkerHint)}</p>
         <div className="panel mt-6 rounded-3xl p-6">
           <p className="text-xs text-[#f7931a]">{step + 1} / {visible.length}</p>
           <h2 className="mt-2 text-2xl">{tx(locale, current.prompt)}</h2>
@@ -191,7 +191,7 @@ export function Checker({ locale, initial }: { locale: Locale; initial?: string 
         {items.map((item) => (
           <li key={item.id} className="panel rounded-2xl p-4">
             <h2 className="text-xl">{tx(locale, item.title)}</h2>
-            <p className="mt-2 text-[#d9d1c5]">{tx(locale, item.body)}</p>
+            <p className="mt-2 text-[#c7c7cc]">{tx(locale, item.body)}</p>
             <Sources locale={locale} sources={item.sources} />
           </li>
         ))}
@@ -227,8 +227,8 @@ export function PlatformSearch({ locale }: { locale: Locale }) {
   return (
     <div>
       <h1 className="display text-6xl">{tx(locale, ui.platformsTitle)}</h1>
-      <p className="mt-3 max-w-2xl text-[#d9d1c5]">{tx(locale, ui.platformsHint)}</p>
-      <p className="mt-2 text-sm text-[#b7b0a4]">
+      <p className="mt-3 max-w-2xl text-[#c7c7cc]">{tx(locale, ui.platformsHint)}</p>
+      <p className="mt-2 text-sm text-[#a1a1aa]">
         {tx(locale, ui.snapshot)} {register.downloadedAt} · {tx(locale, ui.esmaUpdated)} {register.esmaPageUpdated} · {registerCountsSafe()}
       </p>
       <a className="text-sm text-[#f7931a]" href={register.sourceUrl} rel="noreferrer">{register.sourceUrl}</a>
@@ -248,11 +248,11 @@ export function PlatformSearch({ locale }: { locale: Locale }) {
           <ul className="mt-2 space-y-2">
             {result.authorised.map((row) => (
               <li key={`${row.lei}-${row.legalName}`} className="panel rounded-2xl p-4">
-                <strong>{row.commercialName}</strong> <span className="text-[#b7b0a4]">{row.legalName}</span>
+                <strong>{row.commercialName}</strong> <span className="text-[#a1a1aa]">{row.legalName}</span>
                 {row.endedOn ? <span className="ml-2 text-[#f7931a]">{tx(locale, ui.ended)} {row.endedOn}</span> : null}
                 <p className="mt-1 text-sm">{tx(locale, ui.homeState)} {row.home} · {row.authority}</p>
                 <p className="mt-1 text-sm">{tx(locale, ui.services)}: {formatServices(row.services, locale)}</p>
-                <p className="mt-1 text-sm text-[#b7b0a4]">{tx(locale, ui.passports)}: {row.passports.join(', ')}</p>
+                <p className="mt-1 text-sm text-[#a1a1aa]">{tx(locale, ui.passports)}: {row.passports.join(', ')}</p>
               </li>
             ))}
           </ul>
@@ -267,7 +267,7 @@ export function PlatformSearch({ locale }: { locale: Locale }) {
       {result?.whitePapers.length ? (
         <section className="mt-6">
           <h2>{tx(locale, ui.platformsPaper)}</h2>
-          <p className="mt-1 text-sm text-[#b7b0a4]">{tx(locale, ui.paperWarning)}</p>
+          <p className="mt-1 text-sm text-[#a1a1aa]">{tx(locale, ui.paperWarning)}</p>
           <ul className="mt-2 space-y-2">{result.whitePapers.map((row) => <li key={row.url || row.name} className="text-sm">{row.name} · {row.home}</li>)}</ul>
         </section>
       ) : null}

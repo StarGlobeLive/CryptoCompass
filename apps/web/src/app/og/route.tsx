@@ -16,7 +16,7 @@ export async function GET(request: Request) {
           flexDirection: 'column',
           justifyContent: 'space-between',
           background: '#070605',
-          color: '#f6f1e8',
+          color: '#f5f5f7',
           padding: 64,
         }}
       >
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
           <span>{kicker.toUpperCase()}</span>
         </div>
         <div style={{ display: 'flex', fontSize: 84, lineHeight: 0.9, fontWeight: 700, textTransform: 'uppercase' }}>{title}</div>
-        <div style={{ display: 'flex', fontSize: 24, color: '#b7b0a4' }}>CryptoCompass · Bitcoin first · Not legal, tax or financial advice</div>
+        <div style={{ display: 'flex', fontSize: 24, color: '#a1a1aa' }}>CryptoCompass · Bitcoin first · Not legal, tax or financial advice</div>
       </div>
     ),
     { width: 1200, height: 630 },

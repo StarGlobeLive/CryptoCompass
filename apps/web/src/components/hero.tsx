@@ -125,7 +125,7 @@ export function Sigil({ size = 420 }: { size?: number }) {
         <linearGradient id="holo" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#ffd696" />
           <stop offset="0.3" stopColor="#f7931a" />
-          <stop offset="0.55" stopColor="#5ef2e6" />
+          <stop offset="0.55" stopColor="#8fb0f5" />
           <stop offset="0.75" stopColor="#ff5cd2" stopOpacity="0.7" />
           <stop offset="1" stopColor="#f7931a" />
         </linearGradient>
@@ -154,7 +154,7 @@ export function Sigil({ size = 420 }: { size?: number }) {
         })}
       </g>
       <g className="spin-rev">
-        <circle cx="200" cy="200" r="148" fill="none" stroke="#5ef2e6" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="2 10 30 10" />
+        <circle cx="200" cy="200" r="148" fill="none" stroke="#8fb0f5" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="2 10 30 10" />
         <circle cx="200" cy="200" r="138" fill="none" stroke="rgba(247,147,26,0.25)" strokeWidth="0.75" />
       </g>
       {[
@@ -169,11 +169,11 @@ export function Sigil({ size = 420 }: { size?: number }) {
       ))}
       <g className="sway" filter="url(#bloom)">
         <path d="M200 52 L222 200 L200 214 L178 200 Z" fill="url(#needleN)" />
-        <path d="M200 348 L222 200 L200 186 L178 200 Z" fill="#2a1a0c" stroke="rgba(94,242,230,0.55)" strokeWidth="1" />
+        <path d="M200 348 L222 200 L200 186 L178 200 Z" fill="#2a1a0c" stroke="rgba(143,176,245,0.55)" strokeWidth="1" />
         <circle cx="200" cy="200" r="13" fill="#040303" stroke="#f7931a" strokeWidth="2.5" />
         <text x="200" y="144" textAnchor="middle" fill="#040303" style={{ fontFamily: 'var(--font-display)', fontSize: 30, fontWeight: 800 }}>₿</text>
       </g>
-      <circle cx="200" cy="200" r="3.5" fill="#5ef2e6" />
+      <circle cx="200" cy="200" r="3.5" fill="#8fb0f5" />
     </svg>
   );
 }
@@ -195,7 +195,7 @@ export function DataStream({ lines = 28, seed = 7, className = '' }: { lines?: n
     return `${String(880000 + i * 7).padStart(6, '0')} 0000${hash}`;
   });
   return (
-    <div aria-hidden="true" className={`stream mono text-[10px] leading-5 text-[rgba(94,242,230,0.35)] ${className}`}>
+    <div aria-hidden="true" className={`stream mono text-[10px] leading-5 text-[rgba(143,176,245,0.35)] ${className}`}>
       <div>
         {[...rows, ...rows].map((row, i) => (
           <p key={i} className={i % 9 === 3 ? 'text-[rgba(247,147,26,0.7)]' : ''}>{row}</p>

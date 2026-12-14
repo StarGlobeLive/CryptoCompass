@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     <article className="max-w-3xl">
       <h1 className="display text-6xl">{tx(safe, ui.aboutTitle)}</h1>
       <p className="mt-4 text-lg leading-relaxed">{tx(safe, ui.aboutBody)}</p>
-      <p className="mt-4 text-[#d9d1c5]">{tx(safe, ui.disclaimerLong)}</p>
+      <p className="mt-4 text-[#c7c7cc]">{tx(safe, ui.disclaimerLong)}</p>
     </article>
   );
 }

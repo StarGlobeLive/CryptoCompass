@@ -15,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           <li key={event.id} className="panel rounded-3xl p-5">
             <p className="display text-3xl text-[#f7931a]">{event.date}</p>
             <h2 className="mt-2 text-2xl">{tx(safe, event.title)}</h2>
-            <p className="mt-2 text-[#d9d1c5]">{tx(safe, event.detail)}</p>
+            <p className="mt-2 text-[#c7c7cc]">{tx(safe, event.detail)}</p>
             <p className="mt-3 text-sm uppercase tracking-[0.14em] text-[#f7931a]">{tx(safe, ui.meansTitle)}</p>
             <p className="mt-1">{tx(safe, event.means)}</p>
             <Sources locale={safe} sources={event.sources} />

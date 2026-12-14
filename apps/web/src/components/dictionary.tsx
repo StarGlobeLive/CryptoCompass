@@ -41,7 +41,7 @@ export function DictionaryBrowser({ locale }: { locale: Locale }) {
   return (
     <div>
       <h1 className="display text-6xl">{tx(locale, ui.dictTitle)}</h1>
-      <p className="mt-4 max-w-3xl text-lg text-[#d9d1c5]">{tx(locale, ui.dictHint)}</p>
+      <p className="mt-4 max-w-3xl text-lg text-[#c7c7cc]">{tx(locale, ui.dictHint)}</p>
       <div className="sticky top-[118px] z-20 -mx-4 mt-6 bg-[#070605]/90 px-4 py-3 backdrop-blur md:top-[104px]">
         <input
           type="search"
@@ -49,7 +49,7 @@ export function DictionaryBrowser({ locale }: { locale: Locale }) {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={tx(locale, ui.dictSearch)}
           aria-label={tx(locale, ui.dictSearch)}
-          className="w-full rounded-2xl border border-[rgba(247,147,26,0.35)] bg-[#100e0c] px-4 py-3 text-base text-[#f6f1e8] outline-none focus:border-[#f7931a]"
+          className="w-full rounded-2xl border border-[rgba(247,147,26,0.35)] bg-[#100e0c] px-4 py-3 text-base text-[#f5f5f7] outline-none focus:border-[#f7931a]"
         />
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           {[{ id: 'all' as const, label: ui.dictAll }, ...dictCategories].map((c) => (
@@ -57,12 +57,12 @@ export function DictionaryBrowser({ locale }: { locale: Locale }) {
               key={c.id}
               type="button"
               onClick={() => setCategory(c.id)}
-              className={`min-h-9 rounded-full border px-3 ${category === c.id ? 'border-[#f7931a] bg-[#f7931a] text-black' : 'border-[rgba(247,147,26,0.35)] text-[#d9d1c5]'}`}
+              className={`min-h-9 rounded-full border px-3 ${category === c.id ? 'border-[#f7931a] bg-[#f7931a] text-black' : 'border-[rgba(247,147,26,0.35)] text-[#c7c7cc]'}`}
             >
               {tx(locale, c.label)}
             </button>
           ))}
-          <span className="ml-auto self-center text-[#b7b0a4]">{results.length} / {dictionary.length} {tx(locale, ui.dictCount)}</span>
+          <span className="ml-auto self-center text-[#a1a1aa]">{results.length} / {dictionary.length} {tx(locale, ui.dictCount)}</span>
         </div>
         {!query.trim() ? (
           <nav aria-label="A–Z" className="mt-3 flex flex-wrap gap-1 text-sm">
@@ -76,7 +76,7 @@ export function DictionaryBrowser({ locale }: { locale: Locale }) {
           </nav>
         ) : null}
       </div>
-      {results.length === 0 ? <p className="mt-8 text-[#b7b0a4]">{tx(locale, ui.dictNone)}</p> : null}
+      {results.length === 0 ? <p className="mt-8 text-[#a1a1aa]">{tx(locale, ui.dictNone)}</p> : null}
       {groups.map(([letter, entries]) => (
         <section key={letter || 'results'} id={letter ? `letter-${letter}` : undefined} className="mt-8 scroll-mt-64">
           {letter ? <h2 className="display text-5xl text-[#f7931a]">{letter}</h2> : null}
@@ -85,9 +85,9 @@ export function DictionaryBrowser({ locale }: { locale: Locale }) {
               <div key={entry.slug} className="panel rounded-2xl p-4">
                 <dt>
                   <Link href={`/${locale}/dictionary/${entry.slug}`} className="display text-2xl hover:text-[#f7931a]">{tx(locale, entry.term)}</Link>
-                  <span className="ml-2 text-xs uppercase tracking-[0.16em] text-[#b7b0a4]">{tx(locale, dictCategories.find((c) => c.id === entry.category)!.label)}</span>
+                  <span className="ml-2 text-xs uppercase tracking-[0.16em] text-[#a1a1aa]">{tx(locale, dictCategories.find((c) => c.id === entry.category)!.label)}</span>
                 </dt>
-                <dd className="mt-2 text-[15px] leading-relaxed text-[#d9d1c5]">{tx(locale, depth === 'pro' ? entry.pro : entry.simple)}</dd>
+                <dd className="mt-2 text-[15px] leading-relaxed text-[#c7c7cc]">{tx(locale, depth === 'pro' ? entry.pro : entry.simple)}</dd>
               </div>
             ))}
           </dl>
@@ -111,9 +111,9 @@ export function TermView({ locale, slug }: { locale: Locale; slug: string }) {
       <h1 className="display mt-2 text-6xl">{tx(locale, entry.term)}</h1>
       <section className="panel mt-6 rounded-3xl p-5">
         <h2 className="text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.depthSimple)}</h2>
-        <p className={`mt-2 leading-relaxed ${depth === 'simple' ? 'text-lg' : 'text-[#d9d1c5]'}`}><Linked locale={locale} text={tx(locale, entry.simple)} used={used} skip={entry.slug} /></p>
+        <p className={`mt-2 leading-relaxed ${depth === 'simple' ? 'text-lg' : 'text-[#c7c7cc]'}`}><Linked locale={locale} text={tx(locale, entry.simple)} used={used} skip={entry.slug} /></p>
         <h2 className="mt-5 text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.depthPro)}</h2>
-        <p className={`mt-2 leading-relaxed ${depth === 'pro' ? 'text-lg' : 'text-[#d9d1c5]'}`}><Linked locale={locale} text={tx(locale, entry.pro)} used={used} skip={entry.slug} /></p>
+        <p className={`mt-2 leading-relaxed ${depth === 'pro' ? 'text-lg' : 'text-[#c7c7cc]'}`}><Linked locale={locale} text={tx(locale, entry.pro)} used={used} skip={entry.slug} /></p>
       </section>
       {entry.related.length ? (
         <>
@@ -131,7 +131,7 @@ export function TermView({ locale, slug }: { locale: Locale; slug: string }) {
         </>
       ) : null}
       <h2 className="mt-8 text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.cardSources)}</h2>
-      {entry.sources.length ? <Sources locale={locale} sources={entry.sources} /> : <p className="mt-2 text-sm text-[#b7b0a4]">{tx(locale, ui.dictNoSource)}</p>}
+      {entry.sources.length ? <Sources locale={locale} sources={entry.sources} /> : <p className="mt-2 text-sm text-[#a1a1aa]">{tx(locale, ui.dictNoSource)}</p>}
       <ShareX locale={locale} text={`${tx(locale, entry.term)}: ${tx(locale, entry.simple)}`.slice(0, 200)} path={`/${locale}/dictionary/${entry.slug}`} />
       <Disclaimer locale={locale} />
     </article>
@@ -147,7 +147,7 @@ export function GuideView({ locale, guide, path }: { locale: Locale; guide: Guid
       {guide.sections.map((section) => (
         <section key={section.heading.en} className="panel mt-6 rounded-3xl p-5">
           <h2 className="display text-3xl text-[#f7931a]">{tx(locale, section.heading)}</h2>
-          <p className="mt-3 leading-relaxed text-[#e9e2d6]"><Linked locale={locale} text={tx(locale, section.body)} used={new Set()} /></p>
+          <p className="mt-3 leading-relaxed text-[#e5e5ea]"><Linked locale={locale} text={tx(locale, section.body)} used={new Set()} /></p>
         </section>
       ))}
       <h2 className="mt-8 text-sm uppercase tracking-[0.18em] text-[#f7931a]">{tx(locale, ui.cardSources)}</h2>
