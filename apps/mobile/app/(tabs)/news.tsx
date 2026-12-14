@@ -11,8 +11,8 @@ export default function NewsScreen() {
       <Title>{tx(locale, ui.newsTitle)}</Title>
       {ordered.map((event) => (
         <Card key={event.id}>
-          <Text style={{ color: colors.orange, fontFamily: 'Manrope_700Bold', fontSize: 15 }}>{event.date}</Text>
-          <Text style={{ color: colors.ink, fontFamily: 'Manrope_600SemiBold', fontSize: 18 }}>{tx(locale, event.title)}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{event.date}</Text>
+          <Text style={{ color: colors.ink, fontFamily: 'Inter_600SemiBold', fontSize: 18 }}>{tx(locale, event.title)}</Text>
           <Muted>{tx(locale, event.means)}</Muted>
         </Card>
       ))}

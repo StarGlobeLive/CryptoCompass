@@ -11,7 +11,7 @@
   --color-ink: #f5f5f7;
   --color-muted: #a1a1aa;
   --color-line: rgba(255, 255, 255, 0.08);
-  --color-bg: #050506;
+  --color-bg: #000000;
   --color-panel: #0c0c0e;
   --font-display: var(--font-display-face), 'Helvetica Neue', Arial, sans-serif;
   --font-sans: var(--font-body-face), -apple-system, 'Segoe UI', system-ui, sans-serif;
@@ -31,17 +31,16 @@
   color-scheme: dark;
 }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { overflow-x: clip; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(247, 147, 26, 0.10), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgba(91, 141, 239, 0.06), transparent 60%),
-    #050506;
+  background: #000;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -54,13 +53,14 @@ a { color: inherit; }
 /* ---------- Type ---------- */
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 1.02;
+  line-height: 1.04;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
-.display.text-8xl { font-size: clamp(2.6rem, 7vw, 6.4rem); letter-spacing: -0.05em; line-height: 0.98; }
+.display.text-8xl { font-size: clamp(2.75rem, 7.2vw, 6.25rem); letter-spacing: -0.052em; line-height: 0.98; }
+.display.text-7xl { font-size: clamp(2.4rem, 6vw, 5rem); letter-spacing: -0.05em; line-height: 1; }
 .display.text-6xl { font-size: clamp(2.1rem, 5.4vw, 4.4rem); letter-spacing: -0.045em; }
 .display.text-5xl { font-size: clamp(1.9rem, 4.4vw, 3.4rem); letter-spacing: -0.04em; }
 .display.text-4xl { font-size: clamp(1.55rem, 3.4vw, 2.6rem); }
@@ -191,3 +191,30 @@ a.panel:hover, button.panel:hover, details.panel[open] { background: rgba(255, 2
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Round 5: Linear/Apple patterns ---------- */
+.grad-text {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 35%, #8e8e93 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.two-tone { color: #f5f5f7; }
+.two-tone .tone { color: #6e6e73; }
+.pill-announce {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  min-height: 34px; padding: 0 0.9rem 0 0.75rem; border-radius: 999px;
+  font-size: 13px; color: #d1d1d6;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  transition: background-color 160ms ease;
+}
+.pill-announce:hover { background: rgba(255, 255, 255, 0.09); }
+.hero-glow {
+  position: absolute; inset: auto 0 -10% 0; height: 90%; pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 70%, rgba(247, 147, 26, 0.14), rgba(247, 147, 26, 0.04) 45%, transparent 70%);
+}
+.fade-edges { mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%); }
+.row-hover { transition: background-color 160ms ease; border-radius: 14px; }
+.row-hover:hover { background: rgba(255, 255, 255, 0.035); }

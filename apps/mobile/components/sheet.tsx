@@ -21,14 +21,14 @@ export function BottomSheet({ open, onClose, children }: { open: boolean; onClos
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} accessibilityLabel="close" />
-        <Animated.View style={[{ maxHeight: '82%', backgroundColor: '#141416', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingBottom: Math.max(20, insets.bottom) }, style]}>
+        <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' }} accessibilityLabel="close" />
+        <Animated.View style={[{ maxHeight: '82%', backgroundColor: '#1C1C1E', borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingBottom: Math.max(20, insets.bottom) }, style]}>
           <GestureDetector gesture={drag}>
             <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 8 }}>
               <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)' }} />
             </View>
           </GestureDetector>
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12, gap: 12 }}>{children}</ScrollView>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 22, paddingBottom: 16, gap: 14 }}>{children}</ScrollView>
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>

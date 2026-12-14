@@ -34,24 +34,36 @@ export function ConfidenceBadge({ locale, level, confidence }: { locale: Locale;
   );
 }
 
+/** Apple Fitness-style ring: full circle, round cap, soft glow in the score colour. */
 export function Gauge({ value, size = 120, label }: { value: number; size?: number; label?: string }) {
-  const stroke = Math.max(4, size * 0.055);
-  const radius = (size - stroke) / 2 - 2;
+  const stroke = Math.max(4, size * 0.075);
+  const radius = (size - stroke) / 2 - 3;
   const circ = 2 * Math.PI * radius;
-  const arc = 0.75;
-  const dash = circ * arc * (value / 100);
+  const dash = circ * (value / 100);
   const color = heat(value);
   return (
-    <svg width={size} height={size} viewBox={'0 0 ' + size + ' ' + size} role="img" aria-label={label ?? value + '%'} className="shrink-0">
-      <g transform={'rotate(' + (90 + (360 * (1 - arc)) / 2) + ' ' + size / 2 + ' ' + size / 2 + ')'}>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} strokeDasharray={circ * arc + ' ' + circ} strokeLinecap="round" />
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeDasharray={dash + ' ' + circ} strokeLinecap="round" />
-      </g>
-      <text x="50%" y="53%" textAnchor="middle" dominantBaseline="middle" fill="#f5f5f7" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: size * 0.28, letterSpacing: '-0.04em' }}>
+    <svg width={size} height={size} viewBox={'0 0 ' + size + ' ' + size} role="img" aria-label={label ?? value + '%'} className="shrink-0 overflow-visible">
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={rgbaOf(color, 0.14)} strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={stroke} strokeDasharray={dash + ' ' + circ} strokeLinecap="round" transform={'rotate(-90 ' + size / 2 + ' ' + size / 2 + ')'} style={{ filter: 'drop-shadow(0 0 ' + Math.round(size * 0.06) + 'px ' + rgbaOf(color, 0.45) + ')' }} />
+      <text x="50%" y="52%" textAnchor="middle" dominantBaseline="middle" fill="#f5f5f7" style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: size * 0.27, letterSpacing: '-0.04em' }}>
         {value}
-        <tspan fill={color} style={{ fontSize: size * 0.13 }}>%</tspan>
+        <tspan fill="#8e8e93" style={{ fontSize: size * 0.13, fontWeight: 500 }}>%</tspan>
       </text>
     </svg>
+  );
+}
+
+export function rgbaOf(rgb: string, a: number) {
+  return rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')');
+}
+
+/** iOS Stocks-style value pill. */
+export function ScorePill({ value, className = '' }: { value: number; className?: string }) {
+  const c = heat(value);
+  return (
+    <span className={'inline-flex min-w-[64px] justify-center rounded-[9px] px-2.5 py-1.5 text-[15px] font-semibold tabular-nums tracking-[-0.01em] ' + className} style={{ background: rgbaOf(c, 0.16), color: c }}>
+      {value}%
+    </span>
   );
 }
 

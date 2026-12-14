@@ -25,7 +25,7 @@ export default function ToolsScreen() {
       {items.map(([href, label]) => (
         <Pressable key={href} onPress={() => router.push(href)}>
           <Card>
-            <Text style={{ color: colors.ink, fontFamily: 'Manrope_700Bold', fontSize: 20 }}>{tx(locale, label)}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Inter_700Bold', fontSize: 20 }}>{tx(locale, label)}</Text>
           </Card>
         </Pressable>
       ))}

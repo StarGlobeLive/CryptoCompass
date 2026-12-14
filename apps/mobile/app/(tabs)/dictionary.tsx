@@ -21,12 +21,12 @@ export default function DictionaryScreen() {
         placeholderTextColor={colors.muted}
         autoCorrect={false}
         clearButtonMode="while-editing"
-        style={{ color: colors.ink, borderColor: colors.line, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: 'Manrope_400Regular', marginVertical: 10 }}
+        style={{ color: colors.ink, borderColor: colors.line, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, fontFamily: 'Inter_400Regular', marginVertical: 10 }}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
         {chips.map((c) => (
           <Pressable key={c.id} onPress={() => setCategory(c.id)} style={{ borderRadius: 999, borderWidth: 1, borderColor: category === c.id ? colors.orange : colors.line, backgroundColor: category === c.id ? colors.orange : 'transparent', paddingHorizontal: 12, paddingVertical: 7 }}>
-            <Text style={{ color: category === c.id ? '#000' : colors.ink, fontFamily: 'Manrope_600SemiBold', fontSize: 13 }}>{tx(locale, c.label)}</Text>
+            <Text style={{ color: category === c.id ? '#000' : colors.ink, fontFamily: 'Inter_600SemiBold', fontSize: 13 }}>{tx(locale, c.label)}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -35,7 +35,7 @@ export default function DictionaryScreen() {
       {results.map((entry) => (
         <Pressable key={entry.slug} onPress={() => router.push({ pathname: '/term/[slug]', params: { slug: entry.slug } })}>
           <Card>
-            <Text style={{ color: colors.ink, fontFamily: 'Manrope_700Bold', fontSize: 15 }}>{tx(locale, entry.term)}</Text>
+            <Text style={{ color: colors.ink, fontFamily: 'Inter_700Bold', fontSize: 15 }}>{tx(locale, entry.term)}</Text>
             <View style={{ height: 4 }} />
             <Muted>{tx(locale, depth === 'pro' ? entry.pro : entry.simple)}</Muted>
           </Card>

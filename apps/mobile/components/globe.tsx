@@ -1,5 +1,5 @@
 import { centroids, countries, quickJurisdictions, scoreByCode, tinyJurisdictions, tx, ui } from '@cryptoclarity/content';
-import { worldFeatures, type WorldFeature } from '@cryptoclarity/content/globe';
+import { landDots, worldFeatures, type WorldFeature } from '@cryptoclarity/content/globe';
 import { geoBounds, geoCentroid, geoContains, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -8,11 +8,13 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS, useSharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 import { useAppState } from './state';
-import { NOT_COVERED, colors, fonts, heat } from './ui-tokens';
+import { colors, fonts, heat } from './ui-tokens';
 
 type View3 = { lon: number; lat: number; k: number };
-export const EUROPE: View3 = { lon: 12, lat: 50, k: 2.2 };
-const WORLD: View3 = { lon: 20, lat: 28, k: 0.95 };
+export const EUROPE: View3 = { lon: 12, lat: 41, k: 1.3 };
+const START: View3 = { lon: -40, lat: 20, k: 0.85 };
+const RAD = Math.PI / 180;
+const WORLD: View3 = { lon: 15, lat: 28, k: 0.92 };
 const K_MIN = 0.8;
 const K_MAX = 26;
 const covered = new Set(countries.map((c) => c.code));
@@ -31,8 +33,8 @@ type Prepared = { f: WorldFeature; code?: string; c: [number, number]; rad: numb
 /** Interactive score globe: drag to turn, pinch to zoom, tap to select. Opens centred on Europe. */
 export function Globe({ width, code, onSelect, onUncovered }: { width: number; code: string; onSelect: (code: string) => void; onUncovered?: (name: string) => void }) {
   const { locale } = useAppState();
-  const height = Math.round(Math.min(width * 1.08, 520));
-  const [view, setView] = useState<View3>(EUROPE);
+  const height = Math.round(Math.min(width * 1.02, 500));
+  const [view, setView] = useState<View3>(START);
   const viewRef = useRef(view);
   viewRef.current = view;
   const raf = useRef<number | null>(null);
@@ -47,8 +49,15 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
       return { f, code: f.code && covered.has(f.code) ? f.code : undefined, c, rad };
     }), []);
   const graticule = useMemo(() => geoGraticule10(), []);
+  const dots = useMemo(() => {
+    const groups = landDots().filter((g) => !g.code || !covered.has(g.code));
+    const all: number[] = [];
+    for (const g of groups) for (let i = 0; i < g.pts.length; i++) all.push(g.pts[i] * RAD);
+    return all;
+  }, []);
 
-  const r0 = Math.min(width, height) / 2 - 8;
+  // k = 1.3 is the framed Europe shot with the whole sphere and its halo visible.
+  const r0 = (Math.min(width, height) * 0.44) / 1.3;
   const projection = useMemo(() => geoOrthographic().scale(r0 * view.k).translate([width / 2, height / 2]).rotate([-view.lon, -view.lat, 0]).clipAngle(90).precision(0.8), [r0, view, width, height]);
   const path = useMemo(() => geoPath(projection), [projection]);
   const center: [number, number] = [view.lon, view.lat];
@@ -81,7 +90,10 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
   useEffect(() => {
     if (first.current) {
       first.current = false;
-      if (code === 'BE') return;
+      if (code === 'BE') {
+        flyTo(EUROPE, 1400);
+        return;
+      }
     }
     const c = centroids[code];
     if (c) flyTo({ lon: c[0], lat: c[1], k: targetZoom(code, viewRef.current.k) });
@@ -93,6 +105,22 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
     const v = viewRef.current;
     const sens = 180 / (Math.PI * r0 * v.k);
     setView({ ...v, lon: v.lon - dx * sens, lat: Math.max(-80, Math.min(80, v.lat + dy * sens)) });
+  }, [r0]);
+  const glide = useCallback((vx: number, vy: number) => {
+    if (Math.hypot(vx, vy) < 250) return;
+    stop();
+    let dx = vx / 60;
+    let dy = vy / 60;
+    const step = () => {
+      dx *= 0.93;
+      dy *= 0.93;
+      const v = viewRef.current;
+      const sens = 180 / (Math.PI * r0 * v.k);
+      setView({ ...v, lon: v.lon - dx * sens, lat: Math.max(-80, Math.min(80, v.lat + dy * sens)) });
+      if (Math.abs(dx) + Math.abs(dy) > 0.4) raf.current = requestAnimationFrame(step);
+      else raf.current = null;
+    };
+    raf.current = requestAnimationFrame(step);
   }, [r0]);
   const zoom = useCallback((ratio: number) => {
     stop();
@@ -138,6 +166,9 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
       lastX.value = e.translationX;
       lastY.value = e.translationY;
       runOnJS(pan)(dx, dy);
+    })
+    .onEnd((e) => {
+      runOnJS(glide)(e.velocityX, e.velocityY);
     });
   const pinchG = Gesture.Pinch()
     .onStart(() => {
@@ -166,6 +197,32 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
   const pins = tinyJurisdictions.filter((t) => geoDistance(center, centroids[t]) < Math.PI / 2 - 0.02);
   const sel = countries.find((c) => c.code === code);
   const labelXY = centroids[code] && geoDistance(center, centroids[code]) < Math.PI / 2 - 0.05 ? projection(centroids[code]) : null;
+  // Land we do not cover: evenly spaced dots (Stripe/GitHub globe), brighter towards the centre.
+  const dotPaths = (() => {
+    const l0 = view.lon * RAD;
+    const s0 = Math.sin(view.lat * RAD);
+    const c0 = Math.cos(view.lat * RAD);
+    const cx = width / 2;
+    const cy = height / 2;
+    let front = '';
+    let edge = '';
+    for (let i = 0; i < dots.length; i += 2) {
+      const lam = dots[i] - l0;
+      const phi = dots[i + 1];
+      const cphi = Math.cos(phi);
+      const sphi = Math.sin(phi);
+      const cl = Math.cos(lam);
+      const cosc = s0 * sphi + c0 * cphi * cl;
+      if (cosc <= 0.03) continue;
+      const x = cx + R * cphi * Math.sin(lam);
+      const y = cy - R * (c0 * sphi - s0 * cphi * cl);
+      if (x < -3 || y < -3 || x > width + 3 || y > height + 3) continue;
+      const seg = 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'h0.01';
+      if (cosc > 0.45) front += seg;
+      else edge += seg;
+    }
+    return { front, edge, w: Math.max(1.3, Math.min(4.2, R * 1.2 * RAD * 0.4)) };
+  })();
   const q = query.trim().toLowerCase();
   const results = q ? countries.filter((c) => c.code.toLowerCase() === q || tx(locale, c.name).toLowerCase().includes(q) || c.name.en.toLowerCase().includes(q)).slice(0, 6) : [];
 
@@ -176,34 +233,43 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
           <View collapsable={false} style={{ width, height }}>
             <Svg width={width} height={height}>
               <Defs>
-                <RadialGradient id="ocean" cx="42%" cy="36%" r="70%">
-                  <Stop offset="0" stopColor="#14171D" />
-                  <Stop offset="0.7" stopColor="#0A0B0E" />
-                  <Stop offset="1" stopColor="#060607" />
+                <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0.68" stopColor="#F7931A" stopOpacity={0.3} />
+                  <Stop offset="0.76" stopColor="#F7931A" stopOpacity={0.12} />
+                  <Stop offset="0.88" stopColor="#F7781E" stopOpacity={0.035} />
+                  <Stop offset="1" stopColor="#F7931A" stopOpacity={0} />
                 </RadialGradient>
-                <RadialGradient id="atmo" cx="50%" cy="50%" r="50%">
-                  <Stop offset="0.86" stopColor="#5B8DEF" stopOpacity={0} />
-                  <Stop offset="0.93" stopColor="#5B8DEF" stopOpacity={0.18} />
-                  <Stop offset="1" stopColor="#5B8DEF" stopOpacity={0} />
+                <RadialGradient id="ocean" cx="32%" cy="27%" r="78%">
+                  <Stop offset="0" stopColor="#1A1D26" />
+                  <Stop offset="0.55" stopColor="#0A0C11" />
+                  <Stop offset="1" stopColor="#020203" />
+                </RadialGradient>
+                <RadialGradient id="limb" cx="45%" cy="42%" r="55%">
+                  <Stop offset="0.6" stopColor="#000000" stopOpacity={0} />
+                  <Stop offset="0.85" stopColor="#000000" stopOpacity={0.15} />
+                  <Stop offset="1" stopColor="#000000" stopOpacity={0.55} />
                 </RadialGradient>
               </Defs>
-              <Circle cx={width / 2} cy={height / 2} r={R * 1.09} fill="url(#atmo)" />
-              <Path d={path({ type: 'Sphere' }) ?? ''} fill="url(#ocean)" stroke="rgba(255,255,255,0.08)" strokeWidth={0.8} />
-              <Path d={path(graticule) ?? ''} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={0.6} />
+              <Circle cx={width / 2} cy={height / 2} r={R * 1.32} fill="url(#halo)" />
+              <Path d={path({ type: 'Sphere' }) ?? ''} fill="url(#ocean)" />
+              <Path d={path(graticule) ?? ''} fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth={0.6} />
+              {dotPaths.edge ? <Path d={dotPaths.edge} stroke="rgba(214,220,235,0.14)" strokeWidth={dotPaths.w} strokeLinecap="round" /> : null}
+              {dotPaths.front ? <Path d={dotPaths.front} stroke="rgba(214,220,235,0.3)" strokeWidth={dotPaths.w} strokeLinecap="round" /> : null}
               {visible.map((p, i) => {
                 const d = path(p.f);
                 if (!d) return null;
-                if (!p.code) return <Path key={i} d={d} fill={NOT_COVERED} stroke="rgba(255,255,255,0.05)" strokeWidth={0.4} />;
-                return <Path key={i} d={d} fill={heat(scoreByCode[p.code].score)} fillOpacity={p.code === code ? 1 : 0.86} stroke="#050506" strokeWidth={0.5} />;
+                if (!p.code) return view.k > 2.4 ? <Path key={i} d={d} fill="rgba(255,255,255,0.04)" /> : null;
+                return <Path key={i} d={d} fill={heat(scoreByCode[p.code].score)} fillOpacity={p.code === code ? 1 : 0.88} stroke="rgba(0,0,0,0.55)" strokeWidth={0.6} />;
               })}
-              {selected ? <Path d={path(selected.f) ?? ''} fill="none" stroke="#FFFFFF" strokeWidth={1.6} /> : null}
+              <Path d={path({ type: 'Sphere' }) ?? ''} fill="url(#limb)" stroke="rgba(255,196,130,0.22)" strokeWidth={1} />
+              {selected ? <Path d={path(selected.f) ?? ''} fill="none" stroke="#FFFFFF" strokeWidth={1.8} /> : null}
               {pins.map((t) => {
                 const xy = projection(centroids[t]);
                 if (!xy) return null;
                 const on = t === code;
                 return (
                   <G key={t}>
-                    <Circle cx={xy[0]} cy={xy[1]} r={on ? 7 : 5} fill={heat(scoreByCode[t].score)} stroke={on ? '#FFFFFF' : '#050506'} strokeWidth={on ? 2 : 1.5} />
+                    <Circle cx={xy[0]} cy={xy[1]} r={on ? 7 : 5} fill={heat(scoreByCode[t].score)} stroke={on ? '#FFFFFF' : '#000000'} strokeWidth={on ? 2 : 1.5} />
                     {view.k > 3 ? <SvgText x={xy[0] + 9} y={xy[1] + 4} fontSize={11} fill="#D1D1D6" fontWeight="600">{t}</SvgText> : null}
                   </G>
                 );
@@ -219,7 +285,7 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
         </GestureDetector>
 
         <View style={{ position: 'absolute', left: 10, top: 10, right: 64 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(24,24,27,0.88)', borderRadius: 999, paddingHorizontal: 14, height: 42 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(28,28,30,0.82)', borderRadius: 999, paddingHorizontal: 14, height: 42 }}>
             <Text style={{ color: colors.dim, marginRight: 8 }}>⌕</Text>
             <TextInput value={query} onChangeText={setQuery} placeholder={tx(locale, ui.globeSearch)} placeholderTextColor={colors.dim} style={{ flex: 1, color: colors.ink, fontFamily: fonts.body, fontSize: 15 }} returnKeyType="search" onSubmitEditing={() => { if (results[0]) { onSelect(results[0].code); setQuery(''); } }} />
           </View>
@@ -234,7 +300,7 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
             </View>
           ) : null}
         </View>
-        <View style={{ position: 'absolute', right: 10, top: 10, backgroundColor: 'rgba(24,24,27,0.88)', borderRadius: 16, overflow: 'hidden' }}>
+        <View style={{ position: 'absolute', right: 10, top: 10, backgroundColor: 'rgba(28,28,30,0.82)', borderRadius: 16, overflow: 'hidden' }}>
           <Pressable onPress={() => flyTo({ ...viewRef.current, k: Math.min(K_MAX, viewRef.current.k * 1.6) }, 350)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={tx(locale, ui.zoomIn)}>
             <Text style={{ color: colors.ink, fontSize: 22 }}>+</Text>
           </Pressable>
@@ -243,7 +309,7 @@ export function Globe({ width, code, onSelect, onUncovered }: { width: number; c
             <Text style={{ color: colors.ink, fontSize: 22 }}>−</Text>
           </Pressable>
         </View>
-        <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', backgroundColor: 'rgba(24,24,27,0.88)', borderRadius: 999, padding: 3 }}>
+        <View style={{ position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', backgroundColor: 'rgba(28,28,30,0.82)', borderRadius: 999, padding: 3 }}>
           {[[ui.globeEurope, EUROPE], [ui.globeWorld, WORLD]].map(([label, v], i) => (
             <Pressable key={i} onPress={() => flyTo(v as View3)} style={{ paddingHorizontal: 14, height: 34, justifyContent: 'center' }}>
               <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 13 }}>{tx(locale, label as typeof ui.globeEurope)}</Text>

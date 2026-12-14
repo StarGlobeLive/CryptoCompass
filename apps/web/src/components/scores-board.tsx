@@ -4,7 +4,7 @@ import { countries, europeRanking, regionScores, scoreCopy, scoreRanking, tx, ui
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ConfidenceBadge, Gauge, ScoreBar, SubBars, heat } from './score';
+import { ConfidenceBadge, Gauge, ScoreBar, ScorePill, SubBars } from './score';
 import { Segmented } from './segmented';
 
 type Tab = 'europe' | 'world' | 'all';
@@ -66,7 +66,7 @@ export function ScoresBoard({ locale }: { locale: Locale }) {
                         <ScoreBar value={s.score} className="mt-2 max-w-md" />
                       </span>
                       <span className="hidden md:block"><ConfidenceBadge locale={locale} level={s.level} confidence={s.confidence} /></span>
-                      <span className="display w-16 text-right text-3xl tabular-nums" style={{ color: heat(s.score) }}>{s.score}%</span>
+                      <ScorePill value={s.score} />
                       <span aria-hidden="true" className="text-[#6e6e73] transition-transform duration-300 group-open:rotate-90">›</span>
                     </summary>
                     <div className="grid gap-6 pb-6 pl-10 md:grid-cols-[1fr_auto]">

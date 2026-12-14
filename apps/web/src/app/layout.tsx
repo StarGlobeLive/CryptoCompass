@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Manrope } from 'next/font/google';
+import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { siteUrl } from '@/lib/site-url';
 
-const display = Manrope({ subsets: ['latin'], variable: '--font-display-face', weight: ['600', '700', '800'], display: 'swap' });
+const display = Inter_Tight({ subsets: ['latin'], variable: '--font-display-face', weight: ['500', '600', '700'], display: 'swap' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-body-face', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jbmono', weight: ['400', '500', '700'], display: 'swap' });
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   applicationName: 'CryptoCompass',
 };
 
-export const viewport: Viewport = { themeColor: '#050506', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#000000', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

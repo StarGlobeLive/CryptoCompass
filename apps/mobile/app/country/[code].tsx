@@ -23,13 +23,13 @@ export default function CountryScreen() {
       <ScoreCard score={scoreByCode[country.code]} title={tx(locale, country.name)} detail />
       <Muted>{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</Muted>
       {rows.map(([label, value]) => (
-        <Text key={label.en} style={{ color: '#D1D1D6', fontFamily: 'Manrope_400Regular', fontSize: 15.5, lineHeight: 23, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 12 }}>
-          <Text style={{ color: colors.cyan, fontFamily: 'Manrope_600SemiBold', fontSize: 12.5, letterSpacing: 1.1 }}>{tx(locale, label).toUpperCase()}{'\n'}</Text>
+        <Text key={label.en} style={{ color: '#D1D1D6', fontFamily: 'Inter_400Regular', fontSize: 15.5, lineHeight: 23, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 12 }}>
+          <Text style={{ color: colors.cyan, fontFamily: 'Inter_600SemiBold', fontSize: 12.5, letterSpacing: 1.1 }}>{tx(locale, label).toUpperCase()}{'\n'}</Text>
           {value}
         </Text>
       ))}
       {country.links.map((link) => (
-        <Text key={link.url} style={{ color: colors.cyan, fontFamily: 'Manrope_600SemiBold' }} onPress={() => void Linking.openURL(link.url)}>{tx(locale, link.label)}</Text>
+        <Text key={link.url} style={{ color: colors.cyan, fontFamily: 'Inter_600SemiBold' }} onPress={() => void Linking.openURL(link.url)}>{tx(locale, link.label)}</Text>
       ))}
       <Disclaimer />
     </Screen>

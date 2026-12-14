@@ -2,7 +2,7 @@ import { Globe } from '@/components/globe';
 import { Segmented } from '@/components/segmented';
 import { BottomSheet } from '@/components/sheet';
 import { useAppState } from '@/components/state';
-import { Card, ConfidenceBadge, DepthSwitch, Disclaimer, Gauge, Kicker, LanguageSwitch, Muted, Screen, SubBars, Ticker, Title, colors, fonts, heat } from '@/components/ui';
+import { Card, ConfidenceBadge, DepthSwitch, Disclaimer, Gauge, Kicker, LanguageSwitch, Muted, ScorePill, Screen, SubBars, Ticker, Title, colors, fonts } from '@/components/ui';
 import { countries, dictionary, europeRanking, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion } from '@cryptoclarity/content';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -33,17 +33,19 @@ export default function HomeScreen() {
   const ranking = area === 'europe' ? europeRanking : worldRanking;
 
   return (
-    <Screen>
+    <Screen safeTop>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <DepthSwitch />
+        <Text style={{ fontFamily: fonts.display, fontSize: 17, letterSpacing: -0.4, color: colors.ink }}>
+          Crypto<Text style={{ color: colors.orange }}>Compass</Text>
+        </Text>
         <LanguageSwitch />
       </View>
       <Animated.View entering={FadeInDown.duration(600)} style={{ marginTop: 8 }}>
         <Kicker>{tx(locale, ui.kickerHero)}</Kicker>
-        <Text style={{ fontFamily: fonts.display, fontSize: 42, lineHeight: 44, letterSpacing: -2, marginTop: 12, color: colors.ink }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.8, marginTop: 14, color: colors.ink }}>
           {tx(locale, ui.hero1)}
           {'\n'}
-          <Text style={{ color: '#8E8E93' }}>{tx(locale, ui.hero2)}</Text>
+          <Text style={{ color: '#A1A1AA' }}>{tx(locale, ui.hero2)}</Text>
           {'\n'}
           <Text style={{ color: colors.orange }}>{tx(locale, ui.hero3)}</Text>
         </Text>
@@ -51,6 +53,22 @@ export default function HomeScreen() {
           <Muted>{tx(locale, ui.heroSub)}</Muted>
         </View>
       </Animated.View>
+      <View style={{ marginHorizontal: -20, marginTop: 4 }}>
+        <Globe width={inner} code={code} onSelect={onSelect} onUncovered={onUncovered} />
+      </View>
+      <Pressable onPress={() => setSheet(true)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: '#1C1C1E', borderRadius: 22, paddingHorizontal: 14, paddingVertical: 12, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+        {uncovered ? null : <Gauge value={s.score} size={52} />}
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 17 }}>{uncovered ?? tx(locale, country.name)}</Text>
+          <Text numberOfLines={1} style={{ color: '#8E8E93', fontFamily: fonts.body, fontSize: 13 }}>{uncovered ? tx(locale, ui.notCovered) : country.regulatorName}</Text>
+        </View>
+        <View style={{ backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+          <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 13 }}>{tx(locale, ui.keyFacts)}</Text>
+        </View>
+      </Pressable>
+      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 2 }}>
+        <DepthSwitch />
+      </View>
       <Ticker />
       <View style={{ flexDirection: 'row', gap: 24, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.16)', paddingTop: 16 }}>
         {[
@@ -64,24 +82,28 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <View style={{ marginTop: 18 }}>
-        <Kicker>{tx(locale, scoreCopy.title)}</Kicker>
-        <View style={{ marginTop: 8 }}>
-          <Title size={30}>{tx(locale, ui.mapTitle)}</Title>
-        </View>
-        <View style={{ marginTop: 6 }}>
-          <Muted>{tx(locale, ui.mapHint)}</Muted>
-        </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 28 }}>
+        <Title size={28}>{tx(locale, scoreCopy.ranking)}</Title>
+        <Segmented small value={area} onChange={setArea} items={[{ value: 'europe', label: tx(locale, ui.tabEurope) }, { value: 'world', label: tx(locale, ui.tabWorld) }]} />
       </View>
-      <View style={{ marginHorizontal: -18 }}>
-        <Globe width={inner} code={code} onSelect={onSelect} onUncovered={onUncovered} />
-      </View>
-      <Pressable onPress={() => setSheet(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.16)', paddingTop: 14 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.2, color: heat(s.score) }}>{s.score + '%'}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 17 }}>{tx(locale, country.name)}</Text>
-          <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 13 }}>{tx(locale, ui.keyFacts) + ' ↑'}</Text>
-        </View>
+      <Animated.View key={area} entering={FadeIn.duration(260)}>
+        {ranking.map((r, i) => {
+          const c = countries.find((x) => x.code === r.code)!;
+          return (
+            <Pressable key={r.code} onPress={() => onSelect(r.code)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.12)', paddingVertical: 12, opacity: pressed ? 0.6 : 1 })}>
+              <Text style={{ fontFamily: fonts.body, color: colors.dim, width: 20, fontSize: 13, fontVariant: ['tabular-nums'] }}>{String(i + 1)}</Text>
+              <View style={{ flex: 1 }}>
+                <Text numberOfLines={1} style={{ color: r.code === code ? colors.orange : colors.ink, fontFamily: fonts.bodyBold, fontSize: 17, letterSpacing: -0.2 }}>{tx(locale, c.name)}</Text>
+                <Text numberOfLines={1} style={{ color: '#8E8E93', fontFamily: fonts.body, fontSize: 13, marginTop: 1 }}>{c.regulatorName}</Text>
+              </View>
+              <ScorePill value={r.score} />
+            </Pressable>
+          );
+        })}
+      </Animated.View>
+      <Pressable onPress={() => router.push('/scores')} style={{ paddingVertical: 6 }}>
+        <Text style={{ color: colors.cyan, fontFamily: fonts.bodyBold, fontSize: 15 }}>{tx(locale, scoreCopy.method) + ' →'}</Text>
       </Pressable>
 
       {upcoming ? (
@@ -106,30 +128,6 @@ export default function HomeScreen() {
         </View>
       </Card>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
-        <Title size={24}>{tx(locale, scoreCopy.ranking)}</Title>
-        <Segmented small value={area} onChange={setArea} items={[{ value: 'europe', label: tx(locale, ui.tabEurope) }, { value: 'world', label: tx(locale, ui.tabWorld) }]} />
-      </View>
-      <Animated.View key={area} entering={FadeIn.duration(260)}>
-        {ranking.map((r, i) => {
-          const c = countries.find((x) => x.code === r.code)!;
-          return (
-            <Pressable key={r.code} onPress={() => onSelect(r.code)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.12)', paddingVertical: 12 }}>
-              <Text style={{ fontFamily: fonts.body, color: colors.dim, width: 22, fontSize: 13 }}>{String(i + 1)}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: r.code === code ? colors.orange : colors.ink, fontFamily: fonts.bodyBold, fontSize: 16 }}>{tx(locale, c.name)}</Text>
-                <View style={{ height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.08)', marginTop: 7 }}>
-                  <View style={{ width: r.score + '%', height: 3, borderRadius: 2, backgroundColor: heat(r.score) }} />
-                </View>
-              </View>
-              <Text style={{ fontFamily: fonts.display, color: heat(r.score), fontSize: 22, letterSpacing: -0.8 }}>{r.score + '%'}</Text>
-            </Pressable>
-          );
-        })}
-      </Animated.View>
-      <Pressable onPress={() => router.push('/scores')} style={{ paddingVertical: 6 }}>
-        <Text style={{ color: colors.cyan, fontFamily: fonts.bodyBold, fontSize: 15 }}>{tx(locale, scoreCopy.method) + ' →'}</Text>
-      </Pressable>
       <Disclaimer />
 
       <BottomSheet open={sheet} onClose={() => setSheet(false)}>

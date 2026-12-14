@@ -16,17 +16,17 @@ export default function TermScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: tx(locale, ui.dictTitle) }} />
-      <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold' }}>{tx(locale, dictCategories.find((c) => c.id === entry.category)!.label)}</Text>
+      <Text style={{ color: colors.orange, fontFamily: 'Inter_600SemiBold' }}>{tx(locale, dictCategories.find((c) => c.id === entry.category)!.label)}</Text>
       <Title>{tx(locale, entry.term)}</Title>
       {order.map((layer) => (
         <Card key={layer}>
-          <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold', marginBottom: 4 }}>{tx(locale, layer === 'pro' ? ui.depthPro : ui.depthSimple)}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Inter_600SemiBold', marginBottom: 4 }}>{tx(locale, layer === 'pro' ? ui.depthPro : ui.depthSimple)}</Text>
           <LinkedText text={tx(locale, entry[layer])} used={used} skip={entry.slug} onTerm={openTerm} />
         </Card>
       ))}
       {entry.related.length ? (
         <>
-          <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold', marginTop: 10 }}>{tx(locale, ui.dictRelated)}</Text>
+          <Text style={{ color: colors.orange, fontFamily: 'Inter_600SemiBold', marginTop: 10 }}>{tx(locale, ui.dictRelated)}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
             {entry.related.map((r) => {
               const rel = termBySlug(r);
@@ -39,7 +39,7 @@ export default function TermScreen() {
           </View>
         </>
       ) : null}
-      <Text style={{ color: colors.orange, fontFamily: 'Manrope_600SemiBold', marginTop: 16 }}>{tx(locale, ui.cardSources)}</Text>
+      <Text style={{ color: colors.orange, fontFamily: 'Inter_600SemiBold', marginTop: 16 }}>{tx(locale, ui.cardSources)}</Text>
       {entry.sources.length ? (
         entry.sources.map((s) => (
           <Pressable key={s.url} onPress={() => void Linking.openURL(s.url)}>

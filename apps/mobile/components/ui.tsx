@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppState } from './state';
 
 import { colors, fonts, heat, NOT_COVERED } from './ui-tokens';
@@ -11,11 +12,13 @@ import { Segmented } from './segmented';
 
 export { colors, fonts, heat, NOT_COVERED };
 
-export function Screen({ children }: { children: React.ReactNode }) {
+/** Black canvas, content scrolls under the translucent tab bar (iOS). */
+export function Screen({ children, safeTop = false }: { children: React.ReactNode; safeTop?: boolean }) {
+  const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <LinearGradient colors={['rgba(247,147,26,0.10)', 'rgba(91,141,239,0.03)', 'transparent']} locations={[0, 0.35, 0.7]} style={StyleSheet.absoluteFill} start={{ x: 0.9, y: 0 }} end={{ x: 0.2, y: 0.6 }} pointerEvents="none" />
-      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>{children}</ScrollView>
+      <LinearGradient colors={['rgba(247,147,26,0.07)', 'transparent']} locations={[0, 0.5]} style={[StyleSheet.absoluteFill, { height: 420 }]} start={{ x: 0.5, y: 0 }} end={{ x: 0.5, y: 1 }} pointerEvents="none" />
+      <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: safeTop ? insets.top + 6 : 18, paddingBottom: insets.bottom + 96 }]} scrollIndicatorInsets={{ bottom: insets.bottom + 50 }}>{children}</ScrollView>
     </View>
   );
 }
@@ -151,22 +154,32 @@ export function Ticker() {
   );
 }
 
+/** Apple Fitness-style ring: full circle, round cap, value in the middle. */
 export function Gauge({ value, size = 110 }: { value: number; size?: number }) {
-  const stroke = Math.max(4, size * 0.055);
-  const r = (size - stroke) / 2 - 4;
+  const stroke = Math.max(4, size * 0.08);
+  const r = (size - stroke) / 2 - 2;
   const circ = 2 * Math.PI * r;
-  const arc = 0.78;
-  const rot = 90 + (360 * (1 - arc)) / 2;
+  const c = heat(value);
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: `${rot}deg` }] }}>
-        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} strokeDasharray={`${circ * arc} ${circ}`} strokeLinecap="round" />
-        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={heat(value)} strokeWidth={stroke} strokeDasharray={`${circ * arc * (value / 100)} ${circ}`} strokeLinecap="round" />
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={c} strokeOpacity={0.16} strokeWidth={stroke} />
+        <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={c} strokeWidth={stroke} strokeDasharray={`${circ * (value / 100)} ${circ}`} strokeLinecap="round" />
       </Svg>
-      <Text style={{ fontFamily: fonts.display, color: colors.ink, fontSize: size * 0.27, letterSpacing: -1 }}>
+      <Text style={{ fontFamily: fonts.display, color: colors.ink, fontSize: size * 0.27, letterSpacing: -size * 0.012 }}>
         {value}
-        <Text style={{ color: heat(value), fontSize: size * 0.12 }}>%</Text>
+        <Text style={{ color: '#8E8E93', fontSize: size * 0.13, fontFamily: fonts.bodyBold }}>%</Text>
       </Text>
+    </View>
+  );
+}
+
+/** iOS Stocks-style value pill. */
+export function ScorePill({ value }: { value: number }) {
+  const c = heat(value);
+  return (
+    <View style={{ minWidth: 66, alignItems: 'center', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 9, backgroundColor: c.replace('rgb(', 'rgba(').replace(')', ', 0.17)') }}>
+      <Text style={{ color: c, fontFamily: fonts.bodyBold, fontSize: 15, fontVariant: ['tabular-nums'] }}>{value + '%'}</Text>
     </View>
   );
 }
@@ -237,11 +250,11 @@ export function ScoreCard({ score, title, detail = false }: { score: CountryScor
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 18, paddingBottom: 56, gap: 14 },
+  content: { paddingHorizontal: 20, gap: 14 },
   kicker: { color: colors.orange, fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 1.6 },
-  title: { color: colors.ink, fontFamily: fonts.display, letterSpacing: -1.1 },
+  title: { color: colors.ink, fontFamily: fonts.display, letterSpacing: -0.9 },
   muted: { color: colors.muted, fontFamily: fonts.body, fontSize: 15.5, lineHeight: 24 },
-  card: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.16)', paddingTop: 16, paddingBottom: 6, gap: 8 },
+  card: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.16)', paddingTop: 20, paddingBottom: 8, marginTop: 10, gap: 8 },
   disclaimer: { color: colors.dim, fontFamily: fonts.mono, fontSize: 11.5, lineHeight: 17, marginTop: 6 },
   row: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center' },
   segment: { borderWidth: 1, borderColor: colors.line, borderRadius: 999, padding: 3, alignSelf: 'flex-start' },
@@ -251,5 +264,5 @@ const styles = StyleSheet.create({
   pillTextOn: { color: '#0a0603' },
   lang: { color: colors.dim, fontFamily: fonts.monoBold, padding: 6, fontSize: 12 },
   langOn: { color: colors.cyan },
-  price: { fontFamily: fonts.display, color: colors.ink, fontSize: 52, letterSpacing: -2.5, marginVertical: 6 },
+  price: { fontFamily: fonts.display, color: colors.ink, fontSize: 56, letterSpacing: -2.4, marginVertical: 4, fontVariant: ['tabular-nums'] },
 });

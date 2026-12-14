@@ -1,6 +1,6 @@
 export const colors = {
-  bg: '#050506',
-  panel: '#0C0C0E',
+  bg: '#000000',
+  panel: '#1C1C1E',
   orange: '#F7931A',
   amber: '#F5B041',
   cyan: '#8FB0F5',
@@ -16,11 +16,11 @@ export const colors = {
 };
 
 export const fonts = {
-  display: 'Manrope_800ExtraBold',
-  displayHeavy: 'Manrope_800ExtraBold',
-  title: 'Manrope_700Bold',
-  body: 'Manrope_400Regular',
-  bodyBold: 'Manrope_600SemiBold',
+  display: 'InterTight_600SemiBold',
+  displayHeavy: 'InterTight_600SemiBold',
+  title: 'Inter_700Bold',
+  body: 'Inter_400Regular',
+  bodyBold: 'Inter_600SemiBold',
   mono: 'JetBrainsMono_400Regular',
   monoBold: 'JetBrainsMono_700Bold',
 };
