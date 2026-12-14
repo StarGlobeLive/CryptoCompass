@@ -1,12 +1,13 @@
 'use client';
 
-import { locales, tx, ui, type Locale } from '@cryptoclarity/content';
+import { extraNav, locales, myCopy, tx, ui, type Locale } from '@cryptoclarity/content';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { Segmented } from './segmented';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { CompactTicker, TickerProvider } from './ticker';
+import { Pwa } from './pwa';
 
 type Depth = 'simple' | 'pro';
 const DepthContext = createContext<Depth>('simple');
@@ -16,16 +17,19 @@ export function useDepth() {
 
 const links = [
   ['', ui.navMap],
+  ['/my', myCopy.nav],
   ['/scores', ui.navScores],
   ['/learn', ui.navLearn],
   ['/dictionary', ui.navDictionary],
   ['/compare', ui.navCompare],
   ['/bitcoin-law', ui.navBitcoinLaw],
   ['/self-custody', ui.navSelfCustody],
+  ['/sats-tax', extraNav.satsTax],
   ['/tax-example', ui.navTaxCalc],
   ['/checker', ui.navChecker],
   ['/platforms', ui.navPlatforms],
   ['/news', ui.navNews],
+  ['/changes', extraNav.changes],
   ['/pro', ui.navPro],
 ] as const;
 
@@ -148,6 +152,7 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
       </header>
       <div className="shell mx-auto min-h-screen max-w-7xl px-4 pb-16 pt-8 sm:px-6">
         <main id="content">{children}</main>
+        <Pwa locale={locale} />
         <footer className="mt-28 border-t border-white/[0.08] pt-10 text-sm text-[#a1a1aa]">
           <div className="flex flex-wrap items-start justify-between gap-8">
             <div className="max-w-md">

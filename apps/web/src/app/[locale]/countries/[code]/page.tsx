@@ -1,6 +1,7 @@
 import { countries, countryByCode, isLocale, scoreByCode, tx, type Locale } from '@cryptoclarity/content';
 import { ScoreCard } from '@/components/score';
 import { CountryFacts } from '@/components/blocks';
+import { SetMine } from '@/components/my-country';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
@@ -24,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const safe = locale as Locale;
   return (
     <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-      <div className="min-w-0 lg:sticky lg:top-32 lg:self-start"><ScoreCard locale={safe} score={scoreByCode[country.code]} title={tx(safe, country.name)} /></div>
+      <div className="min-w-0 lg:sticky lg:top-32 lg:self-start"><ScoreCard locale={safe} score={scoreByCode[country.code]} title={tx(safe, country.name)} /><div className="mt-3"><SetMine locale={safe} code={country.code} /></div></div>
       <CountryFacts locale={safe} country={country} />
     </div>
   );

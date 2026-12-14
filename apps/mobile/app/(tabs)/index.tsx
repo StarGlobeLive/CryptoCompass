@@ -3,14 +3,14 @@ import { Segmented } from '@/components/segmented';
 import { BottomSheet } from '@/components/sheet';
 import { useAppState } from '@/components/state';
 import { Card, ConfidenceBadge, DepthSwitch, Disclaimer, Gauge, Kicker, LanguageSwitch, Muted, ScorePill, Screen, SubBars, Ticker, Title, colors, fonts } from '@/components/ui';
-import { countries, dictionary, europeRanking, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion } from '@cryptoclarity/content';
+import { countryByCode, daysUntil, deadlinesFor, fill, myCopy, countries, dictionary, europeRanking, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion } from '@cryptoclarity/content';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 export default function HomeScreen() {
-  const { locale } = useAppState();
+  const { locale, home } = useAppState();
   const { width } = useWindowDimensions();
   const [code, setCode] = useState('BE');
   const [sheet, setSheet] = useState(false);
@@ -40,6 +40,7 @@ export default function HomeScreen() {
         </Text>
         <LanguageSwitch />
       </View>
+      <MyCard locale={locale} home={home} />
       <Animated.View entering={FadeInDown.duration(600)} style={{ marginTop: 8 }}>
         <Kicker>{tx(locale, ui.kickerHero)}</Kicker>
         <Text style={{ fontFamily: fonts.display, fontSize: 40, lineHeight: 42, letterSpacing: -1.8, marginTop: 14, color: colors.ink }}>
@@ -161,5 +162,19 @@ export default function HomeScreen() {
         )}
       </BottomSheet>
     </Screen>
+  );
+}
+
+function MyCard({ locale, home }: { locale: import('@cryptoclarity/content').Locale; home: string }) {
+  const c = home ? countryByCode[home] : undefined;
+  const s = c ? scoreByCode[c.code] : undefined;
+  const next = c ? deadlinesFor(c)[0] : undefined;
+  return (
+    <Pressable onPress={() => router.push('/my')} style={({ pressed }) => ({ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.panel, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}>
+      <Text style={{ color: colors.ink, fontFamily: fonts.bodyBold, fontSize: 14 }}>{c ? tx(locale, c.name) : '📍 ' + tx(locale, myCopy.pick)}</Text>
+      {s ? <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 13 }}>{String(s.score)}</Text> : null}
+      {next ? <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 13 }}>{tx(locale, myCopy.next) + ' ' + fill(locale, myCopy.inDays, { n: Math.max(0, daysUntil(next.date)) })}</Text> : null}
+      <Text style={{ color: colors.orange }}>›</Text>
+    </Pressable>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { MyStrip } from './my-country';
 import { countries, europeRanking, explainers, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion, type Country, type Locale } from '@cryptoclarity/content';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import dynamic from 'next/dynamic';
@@ -156,6 +157,7 @@ export function HomeView({ locale, stats }: { locale: Locale; stats: HomeStats }
           <a href="#map" className="btn">{tx(locale, ui.ctaMap)}</a>
           <Link href={'/' + locale + '/scores'} className="btn btn-ghost">{tx(locale, ui.ctaScores)}</Link>
         </motion.div>
+        <div className="mt-6 flex justify-center"><MyStrip locale={locale} /></div>
       </section>
 
       {/* GLOBE — full bleed, halo, floating place card (Apple Maps) */}

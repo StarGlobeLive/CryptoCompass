@@ -12,6 +12,8 @@ type AppState = {
   setDepth: (depth: Depth) => void;
   badges: string[];
   addBadge: (id: string) => void;
+  home: string;
+  setHome: (code: string) => void;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -20,6 +22,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('en');
   const [depth, setDepthState] = useState<Depth>('simple');
   const [badges, setBadges] = useState<string[]>([]);
+  const [home, setHomeState] = useState('');
 
   useEffect(() => {
     void (async () => {
@@ -33,6 +36,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
       if (storedDepth === 'pro' || storedDepth === 'simple') setDepthState(storedDepth);
       if (storedBadges) setBadges(JSON.parse(storedBadges) as string[]);
+      const storedHome = await AsyncStorage.getItem('cryptocompass.home');
+      if (storedHome) setHomeState(storedHome);
     })();
   }, []);
 
@@ -44,6 +49,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setDepthState(next);
     await AsyncStorage.setItem('cryptoclarity.depth', next);
   }
+  async function setHome(next: string) {
+    setHomeState(next);
+    await AsyncStorage.setItem('cryptocompass.home', next);
+  }
   async function addBadge(id: string) {
     setBadges((current) => {
       if (current.includes(id)) return current;
@@ -53,7 +62,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
-  return <Ctx.Provider value={{ locale, setLocale, depth, setDepth, badges, addBadge }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ locale, setLocale, depth, setDepth, badges, addBadge, home, setHome }}>{children}</Ctx.Provider>;
 }
 
 export function useAppState() {

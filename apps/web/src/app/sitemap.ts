@@ -11,7 +11,7 @@ import { siteUrl } from '@/lib/site-url';
 
 const base = siteUrl;
 
-const paths = ['', '/learn', '/compare', '/checker', '/platforms', '/news', '/pro', '/scores', '/dictionary', '/bitcoin-law', '/self-custody', '/tax-example', '/about', '/disclaimer', '/newsletter', '/app'];
+const paths = ['', '/learn', '/compare', '/checker', '/platforms', '/news', '/pro', '/scores', '/dictionary', '/bitcoin-law', '/self-custody', '/tax-example', '/about', '/disclaimer', '/newsletter', '/app', '/my', '/sats-tax', '/changes'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

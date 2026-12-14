@@ -83,3 +83,11 @@ export type {
   Source,
   TimelineEvent,
 } from './types';
+
+export { changeHistory, changesCopy, diffRegisters, esmaDate, fill, kindCopy, registerCountsOf, xPostFor } from './changes';
+export type { ChangeEntry, ChangeHistory, ChangeKind, XDraft } from './changes';
+export { CHECK_KEY, HOME_KEY, alertsCopy, checklistFor, daysUntil, deadlinesFor, extraNav, myCopy, pwaCopy } from './my';
+export type { CheckItem } from './my';
+export { buildIcs } from './ics';
+export { compareTax, decodeSatsTax, encodeSatsTax, satsTaxCopy } from './satstax';
+export type { SatsTaxInput, SatsTaxRow } from './satstax';

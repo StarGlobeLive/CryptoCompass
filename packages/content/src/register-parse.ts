@@ -1,32 +1,23 @@
 /**
- * Download ESMA's interim MiCA register CSVs and write a compact snapshot.
- * No API key. Source page states the files are republished about weekly.
- *
- *   node scripts/refresh-esma-register.mjs
+ * ESMA interim MiCA register: CSV parsing and the compact snapshot shape.
+ * Shared by the refresh script (build/scheduled) and the website (daily live refresh).
+ * No API key. ESMA states the files are republished about weekly.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'packages/content/src/data');
-const outFile = path.join(outDir, 'register.json');
+import type { CaspRecord, IssuerRecord, NonCompliantRecord, RegisterSnapshot, WhitePaperRecord } from './register';
 
 const BASE = 'https://www.esma.europa.eu/sites/default/files/2024-12';
-const FILES = {
-  casps: `${BASE}/CASPS.csv`,
-  ncasp: `${BASE}/NCASP.csv`,
-  emt: `${BASE}/EMTWP.csv`,
-  art: `${BASE}/ARTZZ.csv`,
-  whitepapers: `${BASE}/OTHER.csv`,
-};
+export const ESMA_FILES = {
+  casps: BASE + '/CASPS.csv',
+  ncasp: BASE + '/NCASP.csv',
+  emt: BASE + '/EMTWP.csv',
+  art: BASE + '/ARTZZ.csv',
+  whitepapers: BASE + '/OTHER.csv',
+} as const;
+export const ESMA_SOURCE = 'https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica';
 
-const SOURCE =
-  'https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica';
-
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
+export function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let cur = '';
   let quoted = false;
   const src = text.replace(/^\uFEFF/, '');
@@ -57,53 +48,32 @@ function parseCsv(text) {
   return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
 }
 
-function toObjects(csv) {
+function toObjects(csv: string): Record<string, string>[] {
   const rows = parseCsv(csv);
   if (!rows.length) return [];
   const headers = rows[0].map((h) => h.trim());
   return rows.slice(1).map((r) => {
-    const obj = {};
+    const obj: Record<string, string> = {};
     headers.forEach((h, i) => {
-      if (!h) return;
-      obj[h] = (r[i] ?? '').trim();
+      if (h) obj[h] = (r[i] ?? '').trim();
     });
     return obj;
   });
 }
 
-async function fetchText(url) {
-  const res = await fetch(url, { headers: { 'user-agent': 'CryptoCompass-register-refresh' } });
-  if (!res.ok) throw new Error(`${url} -> ${res.status}`);
-  return res.text();
-}
+const splitList = (value: string) => (value ? value.split('|').map((p) => p.trim()).filter(Boolean) : []);
+const serviceCode = (raw: string) => {
+  const m = raw.match(/^([a-j])\./i);
+  return m ? m[1].toLowerCase() : raw.slice(0, 24);
+};
 
-function splitList(value) {
-  if (!value) return [];
-  return value
-    .split('|')
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
+export type EsmaTexts = { casps: string; ncasp: string; emt: string; art: string; whitepapers: string };
 
-function serviceCode(raw) {
-  const match = raw.match(/^([a-j])\./i);
-  return match ? match[1].toLowerCase() : raw.slice(0, 24);
-}
-
-async function main() {
-  const [caspsCsv, ncaspCsv, emtCsv, artCsv, wpCsv] = await Promise.all([
-    fetchText(FILES.casps),
-    fetchText(FILES.ncasp),
-    fetchText(FILES.emt),
-    fetchText(FILES.art),
-    fetchText(FILES.whitepapers),
-  ]);
-
-  const caspRows = toObjects(caspsCsv);
-  const byKey = new Map();
-  for (const row of caspRows) {
-    const key = row.ae_lei || `${row.ae_lei_name}|${row.ae_homeMemberState}`;
-    if (!key.trim()) continue;
+export function buildSnapshot(t: EsmaTexts, downloadedAt: string, esmaPageUpdated: string): RegisterSnapshot & { files: typeof ESMA_FILES } {
+  const byKey = new Map<string, CaspRecord>();
+  for (const row of toObjects(t.casps)) {
+    const key = row.ae_lei || row.ae_lei_name + '|' + row.ae_homeMemberState;
+    if (!key.trim() || key === '|') continue;
     const services = splitList(row.ac_serviceCode).map(serviceCode);
     const passports = splitList(row.ac_serviceCode_cou);
     const existing = byKey.get(key);
@@ -129,8 +99,7 @@ async function main() {
       if (row.ac_authorisationEndDate) existing.endedOn = row.ac_authorisationEndDate;
     }
   }
-
-  const nonCompliant = toObjects(ncaspCsv).map((row) => ({
+  const nonCompliant: NonCompliantRecord[] = toObjects(t.ncasp).map((row) => ({
     legalName: row.ae_lei_name || '',
     commercialName: row.ae_commercial_name || row.ae_lei_name || '',
     home: row.ae_homeMemberState || '',
@@ -143,8 +112,7 @@ async function main() {
     comments: row.ae_comments || '',
     lastUpdate: row.ae_lastupdate || '',
   }));
-
-  const mapIssuer = (row, kind) => ({
+  const mapIssuer = (row: Record<string, string>, kind: 'EMT' | 'ART'): IssuerRecord => ({
     kind,
     legalName: row.ae_lei_name || '',
     commercialName: row.ae_commercial_name || row.ae_lei_name || '',
@@ -157,42 +125,23 @@ async function main() {
     comments: row.wp_comments || '',
     lastUpdate: row.wp_lastupdate || '',
   });
-
-  const stablecoinIssuers = [
-    ...toObjects(emtCsv).map((row) => mapIssuer(row, 'EMT')),
-    ...toObjects(artCsv).map((row) => mapIssuer(row, 'ART')),
-  ].filter((row) => row.legalName || row.commercialName);
-
-  const whitePapers = toObjects(wpCsv)
-    .map((row) => ({
-      name: row.ae_lei_name || '',
-      home: row.ae_homeMemberState || '',
-      authority: row.ae_competentAuthority || '',
-      casp: row.ae_lei_name_casp || '',
-      url: row.wp_url || '',
-      lastUpdate: row.wp_lastupdate || '',
-    }))
-    .filter((row) => row.name);
-
-  const snapshot = {
-    downloadedAt: new Date().toISOString().slice(0, 10),
-    esmaPageUpdated: '2026-12-10',
-    sourceUrl: SOURCE,
-    files: FILES,
+  const stablecoinIssuers = [...toObjects(t.emt).map((r) => mapIssuer(r, 'EMT')), ...toObjects(t.art).map((r) => mapIssuer(r, 'ART'))].filter((r) => r.legalName || r.commercialName);
+  const whitePapers: WhitePaperRecord[] = toObjects(t.whitepapers)
+    .map((row) => ({ name: row.ae_lei_name || '', home: row.ae_homeMemberState || '', authority: row.ae_competentAuthority || '', casp: row.ae_lei_name_casp || '', url: row.wp_url || '', lastUpdate: row.wp_lastupdate || '' }))
+    .filter((r) => r.name);
+  return {
+    downloadedAt,
+    esmaPageUpdated,
+    sourceUrl: ESMA_SOURCE,
+    files: ESMA_FILES,
     casps: [...byKey.values()].sort((a, b) => a.commercialName.localeCompare(b.commercialName)),
     nonCompliant,
     stablecoinIssuers,
     whitePapers,
   };
-
-  await mkdir(outDir, { recursive: true });
-  await writeFile(outFile, JSON.stringify(snapshot));
-  console.log(
-    `Wrote ${outFile} casps=${snapshot.casps.length} nonCompliant=${snapshot.nonCompliant.length} emtArt=${snapshot.stablecoinIssuers.length} whitePapers=${snapshot.whitePapers.length}`,
-  );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+/** Sanity check so a broken or empty download never replaces good data. */
+export function looksValid(s: RegisterSnapshot) {
+  return s.casps.length > 50 && s.nonCompliant.length > 20 && s.whitePapers.length > 100;
+}

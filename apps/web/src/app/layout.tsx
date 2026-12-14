@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: { default: 'CryptoCompass — Crypto regulation, decoded', template: '%s · CryptoCompass' },
   description: 'MiCA, DAC8, tax and self-custody across 41 jurisdictions in Europe and beyond, read from official sources and scored. Bitcoin first.',
   applicationName: 'CryptoCompass',
+  alternates: { types: { 'application/atom+xml': [{ url: '/feed.xml', title: 'CryptoCompass changes' }] } },
 };
 
 export const viewport: Viewport = { themeColor: '#000000', colorScheme: 'dark' };

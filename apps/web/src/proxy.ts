@@ -18,7 +18,7 @@ function preferred(header: string | null): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith('/api') || pathname.startsWith('/og')) return NextResponse.next();
+  if (pathname.startsWith('/api') || pathname.startsWith('/og') || pathname.startsWith('/x-drafts')) return NextResponse.next();
   const segment = pathname.split('/')[1] || '';
   if (locales.includes(segment)) {
     const headers = new Headers(request.headers);

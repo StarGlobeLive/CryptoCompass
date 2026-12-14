@@ -1,12 +1,12 @@
 import { useAppState } from '@/components/state';
 import { Disclaimer, Muted, ScoreCard, Screen, Title, colors } from '@/components/ui';
-import { countryByCode, scoreByCode, tx, ui } from '@cryptoclarity/content';
+import { countryByCode, myCopy, scoreByCode, tx, ui } from '@cryptoclarity/content';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, Text } from 'react-native';
+import { Linking, Pressable, Text } from 'react-native';
 
 export default function CountryScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
-  const { locale } = useAppState();
+  const { locale, home, setHome } = useAppState();
   const country = countryByCode[String(code).toUpperCase()];
   if (!country) return <Screen><Title>{tx(locale, ui.notFound)}</Title></Screen>;
   const rows = [
@@ -21,6 +21,9 @@ export default function CountryScreen() {
     <Screen>
       <Title>{tx(locale, country.name)}</Title>
       <ScoreCard score={scoreByCode[country.code]} title={tx(locale, country.name)} detail />
+      <Pressable disabled={home === country.code} onPress={() => setHome(country.code)} style={{ alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: home === country.code ? 'rgba(255,255,255,0.08)' : colors.orange }}>
+        <Text style={{ color: home === country.code ? colors.ink : '#000', fontFamily: 'Inter_600SemiBold' }}>{home === country.code ? '✓ ' + tx(locale, myCopy.isMine) : tx(locale, myCopy.set)}</Text>
+      </Pressable>
       <Muted>{country.taxCertainty === 'verified' ? tx(locale, ui.taxVerified) : tx(locale, ui.taxUnknown)}</Muted>
       {rows.map(([label, value]) => (
         <Text key={label.en} style={{ color: '#D1D1D6', fontFamily: 'Inter_400Regular', fontSize: 15.5, lineHeight: 23, borderTopWidth: 0.5, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 12 }}>

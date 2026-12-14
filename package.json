@@ -7,7 +7,7 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
-    "register:refresh": "node scripts/refresh-esma-register.mjs",
+    "register:refresh": "npx -y tsx scripts/refresh-register.ts",
     "map:generate": "node scripts/generate-europe-map.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
     "expo:link": "node scripts/refresh-expo-link.mjs",

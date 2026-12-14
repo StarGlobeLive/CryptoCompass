@@ -1,0 +1,33 @@
+# Daily ESMA register refresh + change log for CryptoCompass.
+# To enable: copy this file to .github/workflows/refresh-register.yml (GitHub web UI: Add file > Create new file),
+# or push it with a token that has the "workflow" scope. Free on public repos and within the free minutes on private ones.
+# Each run commits register.json + changelog.json when something changed; that push triggers a Vercel production deploy.
+name: Refresh ESMA register
+on:
+  schedule:
+    - cron: '17 5 * * *' # 05:17 UTC daily (06:17 Brussels in winter)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: refresh-register
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable && pnpm install --frozen-lockfile --filter @cryptoclarity/content...
+      - run: npx -y tsx scripts/refresh-register.ts
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- packages/content/src/data; then echo "no change"; exit 0; fi
+          git config user.name "cryptocompass-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add packages/content/src/data/register.json packages/content/src/data/changelog.json packages/content/src/data/scores-snapshot.json packages/content/src/data/keydates-snapshot.json
+          git commit -m "data: ESMA register refresh $(date -u +%F)"
+          git push

@@ -1,0 +1,14 @@
+{
+ "baseline": {
+  "date": "2026-12-14",
+  "snapshot": "2026-12-13",
+  "counts": {
+   "casps": 426,
+   "nonCompliant": 221,
+   "issuers": 51,
+   "whitePapers": 1046
+  }
+ },
+ "entries": [],
+ "posts": []
+}
