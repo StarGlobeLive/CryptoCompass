@@ -17,10 +17,12 @@ export function ScoresBoard({ locale }: { locale: Locale }) {
   const [instant, setInstant] = useState(false);
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
-    if (t === 'world' || t === 'all') {
+    if (t !== 'world' && t !== 'all') return;
+    const id = requestAnimationFrame(() => {
       setInstant(true);
       setTab(t);
-    }
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
   const change = (t: Tab) => {
     setInstant(false);
@@ -60,14 +62,14 @@ export function ScoresBoard({ locale }: { locale: Locale }) {
                 <li key={s.code}>
                   <details className="panel group">
                     <summary className="flex cursor-pointer list-none items-center gap-3 py-4 sm:gap-5">
-                      <span className="w-7 text-[13px] tabular-nums text-[#6e6e73]">{i + 1}</span>
+                      <span className="w-7 text-[13px] tabular-nums text-[#86868b]">{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[17px] font-semibold">{tx(locale, c.name)}</span>
                         <ScoreBar value={s.score} className="mt-2 max-w-md" />
                       </span>
                       <span className="hidden md:block"><ConfidenceBadge locale={locale} level={s.level} confidence={s.confidence} /></span>
                       <ScorePill value={s.score} />
-                      <span aria-hidden="true" className="text-[#6e6e73] transition-transform duration-300 group-open:rotate-90">›</span>
+                      <span aria-hidden="true" className="text-[#86868b] transition-transform duration-300 group-open:rotate-90">›</span>
                     </summary>
                     <div className="grid gap-6 pb-6 pl-10 md:grid-cols-[1fr_auto]">
                       <SubBars locale={locale} score={s} />

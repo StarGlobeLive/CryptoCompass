@@ -47,11 +47,18 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
   const rest = pathname.replace(/^\/(en|nl|fr|de)/, '') || '/';
   const isHome = rest === '/';
 
-  useEffect(() => setOpen(false), [pathname]);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
-    const stored = window.localStorage.getItem('cryptoclarity.depth');
-    if (stored === 'pro' || stored === 'simple') setDepth(stored);
+    const id = requestAnimationFrame(() => {
+      const stored = window.localStorage.getItem('cryptoclarity.depth');
+      if (stored === 'pro' || stored === 'simple') setDepth(stored);
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   useEffect(() => {
@@ -79,7 +86,7 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
               Crypto<span className="text-[#f7931a]">Compass</span>
             </span>
           </Link>
-          <nav className="relative ml-6 hidden items-center xl:flex" aria-label="primary">
+          <nav className="relative ml-6 hidden items-center xl:flex" aria-label={tx(locale, ui.menu)}>
             <LayoutGroup id="nav">
               {links.slice(0, 5).map(([href, label]) => {
                 const on = href === '' ? isHome : rest.startsWith(href);
@@ -110,7 +117,7 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
           {open ? (
             <motion.nav
               id="all-nav"
-              aria-label="all sections"
+              aria-label={tx(locale, ui.menu)}
               initial={reduce ? false : { height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={reduce ? undefined : { height: 0, opacity: 0 }}
@@ -123,7 +130,7 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
                   return (
                     <motion.div key={href} initial={reduce ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
                       <Link href={'/' + locale + href} aria-current={on ? 'page' : undefined} onClick={() => setOpen(false)} className={'flex items-center justify-between border-t border-white/[0.07] py-3.5 text-[17px] font-medium ' + (on ? 'text-[#f7931a]' : 'text-[#e5e5ea] hover:text-white')}>
-                        {tx(locale, label)} <span aria-hidden="true" className="text-[#6e6e73]">›</span>
+                        {tx(locale, label)} <span aria-hidden="true" className="text-[#86868b]">›</span>
                       </Link>
                     </motion.div>
                   );
@@ -146,7 +153,7 @@ function Frame({ locale, children }: { locale: Locale; children: React.ReactNode
             <div className="max-w-md">
               <p className="display text-lg text-white">Crypto<span className="text-[#f7931a]">Compass</span></p>
               <p className="mt-2 leading-relaxed">{tx(locale, ui.footer)}</p>
-              <p className="mt-3 text-xs text-[#6e6e73]">{tx(locale, ui.disclaimerShort)}</p>
+              <p className="mt-3 text-xs text-[#86868b]">{tx(locale, ui.disclaimerShort)}</p>
             </div>
             <div className="flex flex-wrap gap-5 text-[13px] font-medium">
               <Link href={'/' + locale + '/about'}>{tx(locale, ui.navAbout)}</Link>

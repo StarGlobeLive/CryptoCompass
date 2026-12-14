@@ -69,21 +69,28 @@ export function LanguageSwitch() {
 
 type Quote = { eur: number; change24h: number | null; source: string };
 
+/** fetch with a hard timeout so one slow exchange never blocks the fallbacks */
+function fetchT(url: string, ms = 4000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+}
+
 async function fetchQuote(): Promise<Quote | null> {
   try {
-    const res = await fetch('https://cryptocompass-eu.vercel.app/api/btc');
+    const res = await fetchT('https://cryptocompass-eu.vercel.app/api/btc');
     const json = (await res.json()) as { ok?: boolean; eur?: number; change24h?: number | null; source?: string };
     if (json.ok && json.eur) return { eur: json.eur, change24h: json.change24h ?? null, source: json.source ?? 'market' };
   } catch {}
   try {
-    const res = await fetch('https://api.exchange.coinbase.com/products/BTC-EUR/stats');
+    const res = await fetchT('https://api.exchange.coinbase.com/products/BTC-EUR/stats');
     const json = (await res.json()) as { open?: string; last?: string };
     const eur = Number(json.last);
     const open = Number(json.open);
     if (eur > 0) return { eur, change24h: open > 0 ? ((eur - open) / open) * 100 : null, source: 'Coinbase' };
   } catch {}
   try {
-    const res = await fetch('https://api.kraken.com/0/public/Ticker?pair=XBTEUR');
+    const res = await fetchT('https://api.kraken.com/0/public/Ticker?pair=XBTEUR');
     const json = (await res.json()) as { result?: Record<string, { c?: string[] }> };
     const row = json.result?.XXBTZEUR || Object.values(json.result || {})[0];
     const eur = Number(row?.c?.[0]);

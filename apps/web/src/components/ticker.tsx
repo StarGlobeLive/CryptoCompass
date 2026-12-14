@@ -18,13 +18,22 @@ export function TickerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let stop = false;
     let retry: number | undefined;
+    // Show the last known price at once (marked by its own timestamp) while the fresh one loads.
+    const cachedId = requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem('cryptocompass.lastQuote');
+        if (raw) setQuote((q) => q ?? (JSON.parse(raw) as Quote));
+      } catch {}
+    });
     const load = async () => {
       try {
         const res = await fetch('/api/btc');
         const json = (await res.json()) as { ok?: boolean } & Partial<Quote>;
         if (stop) return;
         if (json.ok && json.eur) {
-          setQuote({ eur: json.eur, change24h: typeof json.change24h === 'number' ? json.change24h : null, source: json.source || 'market', at: json.at || new Date().toISOString() });
+          const fresh = { eur: json.eur, change24h: typeof json.change24h === 'number' ? json.change24h : null, source: json.source || 'market', at: json.at || new Date().toISOString() };
+          setQuote(fresh);
+          try { window.localStorage.setItem('cryptocompass.lastQuote', JSON.stringify(fresh)); } catch {}
           setFailed(false);
           setPulse((p) => p + 1);
         } else {
@@ -42,6 +51,7 @@ export function TickerProvider({ children }: { children: React.ReactNode }) {
     const id = window.setInterval(load, 60_000);
     return () => {
       stop = true;
+      cancelAnimationFrame(cachedId);
       window.clearInterval(id);
       window.clearTimeout(retry);
     };
@@ -93,7 +103,7 @@ export function HeroTicker({ locale }: { locale: Locale }) {
           <>
             <span className="text-[#a1a1aa]">{tx(locale, ui.ticker24h)} <Change value={quote.change24h} /></span>
             <span className="mono text-[#a1a1aa]">{sats ? `1 BTC = €${Math.round(quote.eur).toLocaleString(locale)}` : `1 € = ${perEuro!.toLocaleString(locale)} sats`}</span>
-            <span className="mono text-xs text-[#6e6e73]">{tx(locale, ui.tickerSource)}: {quote.source}</span>
+            <span className="mono text-xs text-[#86868b]">{tx(locale, ui.tickerSource)}: {quote.source}</span>
           </>
         ) : null}
       </div>

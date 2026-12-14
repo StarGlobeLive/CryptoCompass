@@ -9,7 +9,7 @@ export const colors = {
   safe: '#34D399',
   ink: '#F5F5F7',
   muted: '#A1A1AA',
-  dim: '#6E6E73',
+  dim: '#86868B',
   line: 'rgba(255,255,255,0.09)',
   green: '#34D399',
   red: '#FF6B6B',

@@ -89,15 +89,15 @@ export function CompareTool({ locale }: { locale: Locale }) {
           </button>
         ))}
       </div>
-      <div className="mt-6 overflow-x-auto">
-        <table className="w-full min-w-[720px] border-separate border-spacing-2 text-left text-sm">
+      <div className="no-scrollbar -mx-4 mt-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <table className="w-full border-separate border-spacing-2 text-left text-sm" style={{ minWidth: 104 + picked.length * 236 }}>
           <thead>
             <tr>
               <th />
               {picked.map((code) => (
                 <th key={'g' + code} className="panel hud rounded-2xl p-4 align-top">
                   <div className="flex flex-col items-center gap-2">
-                    <Gauge value={scoreByCode[code].score} size={120} label={code} />
+                    <Gauge value={scoreByCode[code].score} size={104} label={code} />
                     <ConfidenceBadge locale={locale} level={scoreByCode[code].level} confidence={scoreByCode[code].confidence} />
                   </div>
                   <div className="mt-4 text-left font-normal"><SubBars locale={locale} score={scoreByCode[code]} compact /></div>
@@ -114,7 +114,7 @@ export function CompareTool({ locale }: { locale: Locale }) {
           <tbody>
             {rows.map(([id, label, value]) => (
               <tr key={id}>
-                <th className="w-36 align-top text-xs uppercase tracking-[0.14em] text-[#f7931a]">{tx(locale, label)}</th>
+                <th className="sticky left-0 z-10 w-24 bg-black align-top text-[11px] uppercase tracking-[0.12em] text-[#f7931a] sm:w-36 sm:text-xs">{tx(locale, label)}</th>
                 {picked.map((code) => (
                   <td key={code} className="panel align-top rounded-2xl p-3 leading-relaxed">{value(code)}</td>
                 ))}
@@ -139,8 +139,11 @@ export function Checker({ locale, initial }: { locale: Locale; initial?: string 
   const current = visible[step];
 
   useEffect(() => {
-    const raw = window.localStorage.getItem('cryptoclarity.badges');
-    setOwned(raw ? (JSON.parse(raw) as string[]) : []);
+    const id = requestAnimationFrame(() => {
+      const raw = window.localStorage.getItem('cryptoclarity.badges');
+      setOwned(raw ? (JSON.parse(raw) as string[]) : []);
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   function choose(id: string) {

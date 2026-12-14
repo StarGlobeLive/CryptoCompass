@@ -1,7 +1,6 @@
 'use client';
 
-import { countries, dictionary, europeRanking, explainers, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion, type Country, type Locale } from '@cryptoclarity/content';
-import { register, registerCounts } from '@cryptoclarity/content/register';
+import { countries, europeRanking, explainers, nextKeyDate, regionScores, scoreByCode, scoreCopy, tx, ui, worldRanking, worldRegion, type Country, type Locale } from '@cryptoclarity/content';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -49,7 +48,7 @@ function CountryPanel({ locale, country }: { locale: Locale; country: Country })
         <Link className="btn" href={'/' + locale + '/countries/' + country.code.toLowerCase()}>{tx(locale, ui.openDetails)} →</Link>
         <Link className="btn btn-ghost" href={'/' + locale + '/scores'}>{tx(locale, scoreCopy.method)}</Link>
       </div>
-      <p className="mt-5 text-[12px] leading-snug text-[#6e6e73]">{tx(locale, scoreCopy.note)}</p>
+      <p className="mt-5 text-[12px] leading-snug text-[#86868b]">{tx(locale, scoreCopy.note)}</p>
     </div>
   );
 }
@@ -65,7 +64,7 @@ function LivePill({ locale }: { locale: Locale }) {
         BTC {quote ? '€' + Math.round(quote.eur).toLocaleString(locale) : '—'}
         {quote && quote.change24h !== null ? <span className="ml-1.5" style={{ color: quote.change24h >= 0 ? '#34d399' : '#ff6b6b' }}>{quote.change24h >= 0 ? '+' : ''}{quote.change24h.toFixed(1)}%</span> : null}
       </span>
-      <span aria-hidden="true" className="text-[#6e6e73]">→</span>
+      <span aria-hidden="true" className="text-[#86868b]">→</span>
     </a>
   );
 }
@@ -82,7 +81,9 @@ function Reveal({ children, className = '', delay = 0 }: { children: React.React
   );
 }
 
-export function HomeView({ locale }: { locale: Locale }) {
+export type HomeStats = { casps: number; flagged: number; terms: number; snapshot: string };
+
+export function HomeView({ locale, stats }: { locale: Locale; stats: HomeStats }) {
   const reduce = useReducedMotion();
   const [code, setCode] = useState('BE');
   const [sheet, setSheet] = useState(false);
@@ -102,11 +103,13 @@ export function HomeView({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const param = new URLSearchParams(window.location.search).get('c')?.toUpperCase();
-    if (param && countries.some((c) => c.code === param)) {
+    if (!param || !countries.some((c) => c.code === param)) return;
+    const id = requestAnimationFrame(() => {
       setCode(param);
       if (countries.find((c) => c.code === param)?.area === 'world') setArea('world');
-      requestAnimationFrame(() => document.getElementById('map')?.scrollIntoView({ behavior: 'auto' }));
-    }
+      document.getElementById('map')?.scrollIntoView({ behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
@@ -143,12 +146,12 @@ export function HomeView({ locale }: { locale: Locale }) {
       {/* HERO — Linear/Strike: announcement pill, big centred claim, two CTAs. The globe follows as the product shot (GitHub). */}
       <section className="relative pt-8 text-center sm:pt-20">
         <motion.div {...rise(0)}><LivePill locale={locale} /></motion.div>
-        <motion.h1 className="display text-8xl mx-auto mt-7 max-w-5xl" {...rise(1)}>
+        <h1 className="display text-8xl mx-auto mt-7 max-w-5xl">
           <span className="grad-text">{tx(locale, ui.hero1)} {tx(locale, ui.hero2)}</span>
           <br />
           <span className="text-[#f7931a]">{tx(locale, ui.hero3)}</span>
-        </motion.h1>
-        <motion.p className="lede mx-auto mt-7 max-w-2xl" {...rise(2)}>{tx(locale, ui.heroSub)}</motion.p>
+        </h1>
+        <p className="lede mx-auto mt-7 max-w-2xl">{tx(locale, ui.heroSub)}</p>
         <motion.div className="mt-9 flex flex-wrap justify-center gap-3" {...rise(3)}>
           <a href="#map" className="btn">{tx(locale, ui.ctaMap)}</a>
           <Link href={'/' + locale + '/scores'} className="btn btn-ghost">{tx(locale, ui.ctaScores)}</Link>
@@ -192,9 +195,9 @@ export function HomeView({ locale }: { locale: Locale }) {
         <Reveal><HeroTicker locale={locale} /></Reveal>
         <Reveal delay={0.08} className="grid grid-cols-2 gap-x-8 gap-y-10 self-center">
           {[
-            [registerCounts.casps, ui.statCasp],
-            [register.nonCompliant.length, ui.statNcasp],
-            [dictionary.length, ui.statTerms],
+            [stats.casps, ui.statCasp],
+            [stats.flagged, ui.statNcasp],
+            [stats.terms, ui.statTerms],
             [countries.length, ui.statJurisdictions],
           ].map(([value, label], i) => (
             <div key={i}>
@@ -202,7 +205,7 @@ export function HomeView({ locale }: { locale: Locale }) {
               <p className="mt-1.5 text-[14px] text-[#8e8e93]">{tx(locale, label as typeof ui.statCasp)}</p>
             </div>
           ))}
-          <p className="col-span-full text-[12px] text-[#6e6e73]">ESMA · {tx(locale, ui.snapshot)} {register.downloadedAt}</p>
+          <p className="col-span-full text-[12px] text-[#86868b]">ESMA · {tx(locale, ui.snapshot)} {stats.snapshot}</p>
         </Reveal>
       </section>
 
@@ -221,7 +224,7 @@ export function HomeView({ locale }: { locale: Locale }) {
               return (
                 <li key={r.code} className="border-t border-white/[0.08]">
                   <button type="button" onClick={() => jump(r.code)} className="row-hover -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 px-3 py-4 text-left">
-                    <span className="w-5 text-[13px] tabular-nums text-[#6e6e73]">{i + 1}</span>
+                    <span className="w-5 text-[13px] tabular-nums text-[#86868b]">{i + 1}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] font-semibold tracking-[-0.01em]">{tx(locale, c.name)}</span>
                       <span className="block truncate text-[13px] text-[#8e8e93]">{c.regulatorName}</span>
@@ -248,7 +251,7 @@ export function HomeView({ locale }: { locale: Locale }) {
               <div key={r.id} className="flex flex-col items-center text-center">
                 <Gauge value={r.score} size={104} label={tx(locale, r.label) + ': ' + r.score + '%'} />
                 <p className="mt-3 text-[14px] font-semibold">{tx(locale, r.label)}</p>
-                <p className="text-[12px] text-[#6e6e73]">{tx(locale, scoreCopy.confidence)} {tx(locale, scoreCopy.levels[r.level]).toLowerCase()}</p>
+                <p className="text-[12px] text-[#86868b]">{tx(locale, scoreCopy.confidence)} {tx(locale, scoreCopy.levels[r.level]).toLowerCase()}</p>
               </div>
             ))}
           </div>
@@ -271,8 +274,8 @@ export function HomeView({ locale }: { locale: Locale }) {
         <div className="no-scrollbar snap-x-mandatory -mx-4 mt-10 flex gap-8 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-x-14 sm:gap-y-0 sm:overflow-visible sm:px-0 lg:grid-cols-3">
           {explainers.map((item, index) => (
             <Link key={item.slug} href={'/' + locale + '/learn/' + item.slug} className="snap-start group block w-[78%] shrink-0 border-t border-white/[0.08] py-7 sm:w-auto">
-              <p className="text-[12px] font-medium tabular-nums text-[#6e6e73]">{String(index + 1).padStart(2, '0')} <span className="ml-2 text-[#8fb0f5]">{tx(locale, item.eyebrow)}</span></p>
-              <p className="display mt-3 text-2xl transition-colors group-hover:text-[#f7931a]">{tx(locale, item.title)} <span aria-hidden="true" className="inline-block text-[#6e6e73] transition-transform group-hover:translate-x-1">→</span></p>
+              <p className="text-[12px] font-medium tabular-nums text-[#86868b]">{String(index + 1).padStart(2, '0')} <span className="ml-2 text-[#8fb0f5]">{tx(locale, item.eyebrow)}</span></p>
+              <p className="display mt-3 text-2xl transition-colors group-hover:text-[#f7931a]">{tx(locale, item.title)} <span aria-hidden="true" className="inline-block text-[#86868b] transition-transform group-hover:translate-x-1">→</span></p>
               <p className="mt-2 text-[15px] leading-relaxed text-[#a1a1aa]">{tx(locale, item.analogy)}</p>
             </Link>
           ))}

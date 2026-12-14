@@ -3,7 +3,6 @@ import { Disclaimer } from '@/components/blocks';
 import { ScoresBoard } from '@/components/scores-board';
 import { ShareX } from '@/components/share';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

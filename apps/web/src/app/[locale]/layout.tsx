@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { absolute: title },
     description: tx(safe, ui.heroSub),
-    alternates: { languages: Object.fromEntries(locales.map((code) => [code, `/${code}`])) },
     openGraph: { images: [`/og?title=${encodeURIComponent(tx(safe, ui.homeTitle).replace('CryptoCompass — ', ''))}&kicker=CryptoCompass`] },
   };
 }
@@ -32,7 +31,9 @@ export default async function LocaleLayout({
   return (
     <>
       <Lang locale={locale} />
-      <SiteFrame locale={locale as Locale}>{children}</SiteFrame>
+      <div lang={locale}>
+        <SiteFrame locale={locale as Locale}>{children}</SiteFrame>
+      </div>
     </>
   );
 }

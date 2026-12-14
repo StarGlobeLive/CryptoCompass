@@ -85,7 +85,7 @@ export function SubBars({ locale, score, compact = false }: { locale: Locale; sc
           <li key={key}>
             <div className="flex items-baseline justify-between gap-3 text-[13px]">
               <span className="font-medium text-[#e5e5ea]">
-                {tx(locale, scoreLabels[key])} <span className="text-[#6e6e73]">· {Math.round(scoreWeights[key] * 100)}%</span>
+                {tx(locale, scoreLabels[key])} <span className="text-[#86868b]">· {Math.round(scoreWeights[key] * 100)}%</span>
               </span>
               <span className="mono text-[13px]" style={{ color: part.certainty === 'unknown' ? '#f5b041' : part.certainty === 'partial' ? '#8fb0f5' : '#f5f5f7' }}>
                 {value === null ? tx(locale, scoreCopy.certainty.unknown) : value}
@@ -121,15 +121,15 @@ export function ScoreCard({ locale, score, title }: { locale: Locale; score: Cou
   return (
     <section className="py-2">
       <p className="kicker">{tx(locale, scoreCopy.title)}</p>
-      <div className="mt-3 flex items-center gap-5">
+      <div className="mt-3 flex flex-wrap items-center gap-5">
         <Gauge value={score.score} size={120} label={title + ': ' + score.score + '%'} />
-        <div>
+        <div className="min-w-0">
           <p className="display text-3xl">{title}</p>
           <div className="mt-3"><ConfidenceBadge locale={locale} level={score.level} confidence={score.confidence} /></div>
         </div>
       </div>
       <div className="mt-6"><SubBars locale={locale} score={score} /></div>
-      <p className="mt-5 text-[12px] leading-snug text-[#6e6e73]">{tx(locale, scoreCopy.note)}</p>
+      <p className="mt-5 text-[12px] leading-snug text-[#86868b]">{tx(locale, scoreCopy.note)}</p>
     </section>
   );
 }

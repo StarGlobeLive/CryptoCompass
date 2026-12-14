@@ -22,6 +22,7 @@ function targetZoom(code: string, current: number) {
   if (['NO', 'SE', 'FI', 'FR', 'ES', 'DE', 'PL', 'IT', 'RO', 'JP', 'GB', 'IS', 'AE'].includes(code)) return Math.max(2.6, Math.min(current, 4));
   return Math.max(4.2, Math.min(current, 6));
 }
+const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const rgba = (rgb: string, a: number) => rgb.replace('rgb(', 'rgba(').replace(')', ', ' + a + ')');
 
@@ -35,10 +36,14 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 0, h: height });
-  const reduce = useRef(typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [view, setView] = useState<View>(reduce.current ? EUROPE_VIEW : START_VIEW);
+  const reduce = useRef(false);
+  const [view, setView] = useState<View>(() => (prefersReduced() ? EUROPE_VIEW : START_VIEW));
   const viewRef = useRef(view);
-  viewRef.current = view;
+  // Keep the ref and the state in step in one place, so event handlers never read a stale view.
+  const setV = useCallback((v: View) => {
+    viewRef.current = v;
+    setView(v);
+  }, []);
   const anim = useRef<number | null>(null);
   const drag = useRef({ pts: new Map<number, { x: number; y: number }>(), moved: 0, dist: 0, vx: 0, vy: 0, t: 0 });
   const [hover, setHover] = useState<{ id: string; label: string; score?: number; x: number; y: number } | null>(null);
@@ -67,6 +72,7 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
 
   useEffect(() => {
     font.current = getComputedStyle(document.body).fontFamily || 'system-ui';
+    reduce.current = prefersReduced();
     const el = wrap.current;
     if (!el) return;
     const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
@@ -269,7 +275,7 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
     stop();
     const from = viewRef.current;
     if (reduce.current) {
-      setView(to);
+      setV(to);
       return;
     }
     const interp = geoInterpolate([from.lon, from.lat], [to.lon, to.lat]);
@@ -282,12 +288,12 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
       const e = ease(t);
       const [lon, lat] = interp(e);
       const logk = Math.log(from.k) + (Math.log(to.k) - Math.log(from.k)) * e - lift * Math.sin(Math.PI * e) * Math.max(0, Math.log(Math.max(from.k, to.k)));
-      setView({ lon, lat, k: Math.exp(logk) });
+      setV({ lon, lat, k: Math.exp(logk) });
       if (t < 1) anim.current = requestAnimationFrame(step);
       else anim.current = null;
     };
     anim.current = requestAnimationFrame(step);
-  }, []);
+  }, [setV]);
   useEffect(() => stop, []);
 
   // Opening shot: glide in from the Atlantic to Europe (or to a deep-linked country).
@@ -314,11 +320,11 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
       e.preventDefault();
       stop();
       const v = viewRef.current;
-      setView({ ...v, k: Math.max(K_MIN, Math.min(K_MAX, v.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)))) });
+      setV({ ...v, k: Math.max(K_MIN, Math.min(K_MAX, v.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)))) });
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, []);
+  }, [setV]);
 
   const hitTest = useCallback((x: number, y: number): { code?: string; name: string } | null => {
     for (const t of tinyJurisdictions) {
@@ -357,7 +363,7 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
       if (d.pts.size >= 2) {
         const [a, b] = [...d.pts.values()];
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d.dist > 0) setView({ ...v, k: Math.max(K_MIN, Math.min(K_MAX, v.k * (dist / d.dist))) });
+        if (d.dist > 0) setV({ ...v, k: Math.max(K_MIN, Math.min(K_MAX, v.k * (dist / d.dist))) });
         d.dist = dist;
         return;
       }
@@ -367,7 +373,7 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
       d.t = now;
       d.vx = 0.6 * d.vx + 0.4 * ((dx * sens) / dt);
       d.vy = 0.6 * d.vy + 0.4 * ((dy * sens) / dt);
-      setView({ ...v, lon: v.lon - dx * sens, lat: Math.max(-80, Math.min(80, v.lat + dy * sens)) });
+      setV({ ...v, lon: v.lon - dx * sens, lat: Math.max(-80, Math.min(80, v.lat + dy * sens)) });
     };
     const up = (ev: PointerEvent) => {
       d.pts.delete(ev.pointerId);
@@ -389,7 +395,7 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
           vx *= 0.94;
           vy *= 0.94;
           const v = viewRef.current;
-          setView({ ...v, lon: v.lon - vx, lat: Math.max(-80, Math.min(80, v.lat + vy)) });
+          setV({ ...v, lon: v.lon - vx, lat: Math.max(-80, Math.min(80, v.lat + vy)) });
           if (Math.abs(vx) + Math.abs(vy) > 0.015) anim.current = requestAnimationFrame(step);
           else anim.current = null;
         };
@@ -442,6 +448,24 @@ export default function Globe({ locale, code, onSelect, onUncovered, height = 56
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerLeave={() => setHover(null)}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            const v = viewRef.current;
+            const step = 10 / v.k;
+            const map: Record<string, View> = {
+              ArrowLeft: { ...v, lon: v.lon - step },
+              ArrowRight: { ...v, lon: v.lon + step },
+              ArrowUp: { ...v, lat: Math.min(80, v.lat + step) },
+              ArrowDown: { ...v, lat: Math.max(-80, v.lat - step) },
+              '+': { ...v, k: Math.min(K_MAX, v.k * 1.4) },
+              '=': { ...v, k: Math.min(K_MAX, v.k * 1.4) },
+              '-': { ...v, k: Math.max(K_MIN, v.k / 1.4) },
+            };
+            const next = map[e.key];
+            if (!next) return;
+            e.preventDefault();
+            flyTo(next, 260);
+          }}
           role="img"
           aria-label={tx(locale, ui.mapTitle) + (sel ? ': ' + tx(locale, sel.name) + ' ' + scoreByCode[code].score + '%' : '')}
         />
